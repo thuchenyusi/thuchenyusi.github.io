@@ -102,6 +102,21 @@ h2 { font-size:1.5rem; }
 #log li + li { border-top:1px solid #d6c7a680; }
 .log-actor { color:var(--ink); font-weight:650; white-space:nowrap; }
 .log-action { min-width:0; overflow-wrap:anywhere; }
+.cast-badge {
+  display:inline-block; min-inline-size:1.62em; margin-inline:.16em; padding:.10em .22em;
+  border:1px solid var(--cast-line); border-radius:.32em; text-align:center;
+  background:var(--cast-paper); color:var(--cast-ink); font-weight:700; line-height:1.12;
+}
+/* Royal seals have a solid, inset rim; common labels stay quiet even in greyscale. */
+.cast-badge:not([data-cast="common"]) { box-shadow:inset 0 0 0 1px var(--cast-rim); }
+.cast-badge[data-cast="lu"] { --cast-line:#292529; --cast-rim:#866f58; --cast-paper:#302a2d; --cast-ink:#fff0ce; }
+.cast-badge[data-cast="zhi"] { --cast-line:#622a32; --cast-rim:#ad7470; --cast-paper:#74363f; --cast-ink:#fff1e7; }
+.cast-badge[data-cast="du"] { --cast-line:#704024; --cast-rim:#c3905e; --cast-paper:#88502e; --cast-ink:#fff2dc; }
+.cast-badge[data-cast="bai"] { --cast-line:#725a40; --cast-rim:#d7bb88; --cast-paper:#fff9ed; --cast-ink:#44382b; }
+.cast-badge[data-cast="common"] {
+  --cast-line:#9e9587; --cast-paper:transparent; --cast-ink:#534d43;
+  border-style:dashed; font-weight:500;
+}
 .notes { margin-top:1rem; border-block:1px solid var(--line); }
 .notes-body { max-width:52rem; padding:0 0 .66rem; }
 .notes-body h2 { font-size:1.08rem; margin:.7rem 0 .24rem; }

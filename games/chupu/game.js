@@ -25,10 +25,17 @@ function castName(name,tag='span'){
 }
 // The surrounding interface stays in simplified Chinese and in the system font.
 const castPhrase=/(掷出|投得)([盧雉開塞犢白塔禿撅𢳚])(?=[（，])/u;
-function paintCastPhrase(el,text){
+function paintCastPhrase(el,text,{badge=false}={}){
   const match=castPhrase.exec(text);
-  if(match)el.replaceChildren(text.slice(0,match.index)+match[1],castName(match[2]),text.slice(match.index+match[0].length));
-  else el.textContent=text;
+  if(!match){el.textContent=text;return;}
+  const name=match[2], label=castName(name);
+  if(badge){
+    const royal=accents[name];
+    label.classList.add('cast-badge');
+    label.dataset.cast=royal?.key||'common';
+    label.title=royal?'王采':'甿采';
+  }
+  el.replaceChildren(text.slice(0,match.index)+match[1],label,text.slice(match.index+match[0].length));
 }
 const cells=[];
 const T=globalThis.ChupuTrack;
@@ -185,7 +192,7 @@ function render(){
   ui['game-page'].dataset.phase=phase;
   ui['game-page'].style.setProperty('--match-seats',state.h.length);
   const recent=history[0];
-  paintCastPhrase(ui['match-recent'],recent?recent.actor+'　'+recent.action:'尚无行棋记录');
+  paintCastPhrase(ui['match-recent'],recent?recent.actor+'　'+recent.action:'尚无行棋记录',{badge:true});
   ui['turn-title'].dataset.team=ready?'':seats[player].color;
   ui['turn-title'].textContent=ready?'投五木':phase==='won'?winnerTitle(player):name(player)+'行棋';
   paintCastPhrase(ui.status,message);
@@ -232,7 +239,7 @@ function render(){
   ui.log.replaceChildren(...history.map(({actor,action})=>{
     const row=document.createElement('li'), who=document.createElement('span'), what=document.createElement('span');
     who.className='log-actor';who.textContent=actor;
-    what.className='log-action';paintCastPhrase(what,action);
+    what.className='log-action';paintCastPhrase(what,action,{badge:true});
     row.append(who,what);return row;
   }));
 }

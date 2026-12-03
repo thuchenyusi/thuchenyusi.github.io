@@ -45,7 +45,11 @@
         <div class="stable stable-red" id="stable-red"><div class="stable-head"><strong>朱方</strong><span>起点</span></div><div class="stable-slots" id="start-red"></div></div>
         <div class="stable stable-green" id="stable-green"><div class="stable-head"><strong>青方</strong><span>起点</span></div><div class="stable-slots" id="start-green"></div></div>
       </div>
-      <div id="board" class="board" role="img" aria-label="棋盘"></div>
+      <div class="felt-board">
+        <div class="felt-edge"><span>起 · 第一矢</span><span>紫缘绣毡</span></div>
+        <div id="board" class="board" role="img" aria-label="棋盘"></div>
+        <div class="felt-edge"><span>终 · 第一百二十矢</span><span>双关一坑</span></div>
+      </div>
       <p id="positions" class="positions"></p>
     </section>
     <section class="turn-panel" aria-labelledby="turn-title">
@@ -73,6 +77,7 @@
     <details>
       <summary>《五木经》与本页改编</summary>
       <p>唐代李翱《五木经》记有五木、四王采与六甿采、一百二十矢、两关一坑，以及王采和击马可再投。本文所显示的十种采名与步数取自该文，点数作为步数是本页的实现约定。<a href="https://zh.wikisource.org/wiki/五木經">读《五木经》（《全唐文》卷六三八）</a></p>
+      <p>棋盘美术取意于东汉马融《樗蒲赋》所写的白毡、紫织物与绣边；小马借鉴唐代三彩陶马的浑圆体态、马鞍与流釉。圆形落点、绣线棋路和小陶马都是当代设计，并非出土樗蒲盘或棋子的复原。<a href="https://ctext.org/text.pl?if=gb&amp;node=547620">读《樗蒲赋》</a> · <a href="https://www.metmuseum.org/art/collection/search/42189">看大都会博物馆藏唐三彩马</a></p>
       <p>网页采用双人各三马、固定关位、踩坑退四格、可自由择马、击马回起点和越线即到。普通格允许同方叠马；终点不击马。原文有「行不择筴马」「不越坑」，本页在择马和过坑方面作了不同处理。</p>
       <p>投木按五枚各自等概率的黑白面模拟；为区分同色的卢与雉、白与犊，本页在全同色时额外等概率决定两枚纹样是否显现。混色时，前两枚按雉、犊计；未配入原文十采的组合归为杂采（零步）。这些是游戏约定，不代表古代木具形制或投掷概率。</p>
     </details>

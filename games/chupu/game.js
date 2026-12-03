@@ -5,13 +5,53 @@ const ui=Object.fromEntries(['mode','level','level-field','reset','scores','boar
 const side=['朱方','青方'];
 let h, player, cast, last, phase, message, history, timer;
 const cells=[];
-for(let row=0;row<10;row++) for(let col=0;col<12;col++){
-  const n=row*12+(row%2?12-col:col+1);
+const columns=12, rows=10;
+const svgNS='http://www.w3.org/2000/svg';
+function stitchTrail(){
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 1200 1000');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('class','stitch-trail');
+  let d='M 50 50';
+  for(let row=0;row<rows;row++){
+    const y=50+100*row;
+    const right=row%2===0;
+    const x=right?1150:50;
+    const out=right?1202:-2;
+    d+=' H '+x;
+    if(row<rows-1) d+=' C '+out+' '+y+' '+out+' '+(y+100)+' '+x+' '+(y+100);
+  }
+  for(const kind of ['thread-bed','thread-stitch']){
+    const thread=document.createElementNS(svgNS,'path');
+    thread.setAttribute('class',kind);
+    thread.setAttribute('d',d);
+    svg.append(thread);
+  }
+  return svg;
+}
+const gateArch='<svg viewBox="0 0 42 23" aria-hidden="true"><path d="M10 13v8m22-8v8M6 22h30M13 16h16" class="gate-post"/><path d="M2 13C8 11 9 7 12 4c6 2 12 2 18 0 3 3 4 7 10 9-11 4-27 4-38 0Z" class="gate-roof"/><path d="M14 8h14m-17 3h20" class="gate-ridge"/></svg>';
+ui.board.append(stitchTrail());
+for(let row=0;row<rows;row++) for(let col=0;col<columns;col++){
+  const n=row*columns+(row%2?columns-col:col+1);
   const el=document.createElement('div'), label=document.createElement('span'), pieces=document.createElement('div');
-  el.className='cell'+(C.GATES.includes(n)?' gate':n===C.PIT?' pit':n===C.FINISH?' finish':'');
-  label.textContent=C.GATES.includes(n)?'关 '+n:n===C.PIT?'坑 '+n:n===C.FINISH?'终 '+n:n;
+  const gate=C.GATES.includes(n),pit=n===C.PIT,finish=n===C.FINISH;
+  el.className='cell'+(gate?' gate':pit?' pit':finish?' finish':n===1?' entry':'');
+  el.dataset.step=n;
+  const marker=document.createElement('span');
+  marker.className='waypoint';
+  label.className='waypoint-number';
+  label.textContent=n;
+  marker.append(label);
+  if(gate){
+    const arch=document.createElement('span');
+    arch.className='gate-arch';
+    arch.innerHTML=gateArch;
+    marker.append(arch);
+  }
+  el.title=gate?'第 '+n+' 格 · 关':pit?'第 '+n+' 格 · 坑':finish?'第 '+n+' 格 · 终点':'第 '+n+' 格';
   pieces.className='pieces';
-  el.append(label,pieces);ui.board.append(el);cells[n]={el,pieces};
+  el.append(marker,pieces);ui.board.append(el);cells[n]={el,pieces};
 }
 function name(p){return side[p]+(p===1&&ui.mode.value==='ai'?'（电脑）':'');}
 function position(n){return n===0?'起点':n===C.FINISH?'终点':String(n);}
@@ -20,9 +60,8 @@ function isComputer(){return player===1&&ui.mode.value==='ai';}
 function schedule(fn,ms){
   clearTimeout(timer);timer=setTimeout(fn,ms);
 }
-// Original carved chess-horse silhouette. Team colors and the numbered seal
-// are applied by CSS; the drawing itself remains the same across the UI.
-const horseSilhouette = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="hoof" d="M6 35h27l2 3H4z"/><path class="mane" d="M10 32c0-6 1-15 7-20l-1-6 5 3 3-5 5 8c5 3 6 10 5 14l-4-3 2 9z"/><path class="horse-body" d="M9 32c1-7 4-12 8-15l-1-7 5 4 2-5 4 7c4 1 6 4 7 7l-5 3-5-2-1 4 4 4z"/><path class="bridle" d="M23 19l5 6M25 23l-6 6m-5 3h17"/><circle class="horse-eye" cx="25.8" cy="18.5" r="1.35"/></svg>';
+// Original round-bodied ceramic horse, inspired by Tang sancai glazing and saddles.
+const horseSilhouette='<svg viewBox="0 0 48 44" aria-hidden="true" focusable="false"><ellipse class="hoof-base" cx="24" cy="40" rx="21" ry="3"/><path class="mane" d="M13 22C7 22 5 25 3 32c6 0 9-3 10-6m14-14c-1-4 2-8 7-9l1 4c-5 2-4 6-4 9z"/><path class="horse-body" d="M8 28c0-6 4-10 11-10 4 0 7 1 10 3l1-4c-1-4 0-7 3-10l-1-5 4 2 2-3 2 5c4 1 6 5 6 9 0 3-3 5-7 4l-2 7c-1 4-3 6-5 7l-1 6h-5l-1-5H15l-1 5H9L8 28Z"/><path class="ceramic-saddle" d="M11 22c4-4 12-4 17-1l1 7c-1 2-3 3-5 1-2 3-5 3-7 0-4 2-6-1-7-3Z"/><path class="glaze-light" d="M13 23c5-2 9-2 13-1m9-14c2 0 4 1 5 2M16 32h6"/><path class="bridle" d="m40 9-4 7m-2-2 9 3m-24 5-1 8"/><circle class="horse-eye" cx="39.2" cy="10.9" r="1.42"/><path class="glaze-drip" d="M12 35c1 1 1 3 2 3H10v-3m16 1c2 1 3 2 5 2h-4Z"/></svg>';
 function horsePiece(p,i){
   const piece=document.createElement('span');
   piece.className='horse-piece '+(p?'green':'red');
@@ -64,11 +103,13 @@ function render(){
   const targets=new Set(active.map(m=>m.raw));
   for(let n=1;n<=C.FINISH;n++){
     cells[n].el.classList.toggle('target',targets.has(n));
+    cells[n].el.classList.remove('occupied');
     cells[n].pieces.replaceChildren();
   }
   renderStables();
   h.forEach((horses,p)=>horses.forEach((n,i)=>{
     if(n===0||n===C.FINISH)return;
+    cells[n].el.classList.add('occupied');
     const piece=horsePiece(p,i);
     piece.title=side[p]+(i+1)+'号马';
     cells[n].pieces.append(piece);
@@ -77,7 +118,7 @@ function render(){
   ui.scores.textContent=payout;
   const positions=h.map((horses,p)=>side[p]+'：'+horses.map((n,i)=>(i+1)+'号 '+position(n)).join('、')).join('　');
   ui.positions.textContent=positions;
-  ui.board.setAttribute('aria-label','蛇形棋盘。'+positions);
+  ui.board.setAttribute('aria-label','绣毡棋路，一百二十个蛇形落点。'+positions);
   ui.dice.replaceChildren(...woodFaces(last).map(makeWood));
   markCurrentCast();
   ui.result.textContent=last?last.name+' · '+last.steps+' 步'+(last.king?' · 王采':''):'尚未投木';

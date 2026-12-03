@@ -97,3 +97,16 @@ records and their images as a ZIP with local relative image paths. The deploymen
 builds this archive automatically. See [blog-export.md](blog-export.md) for the
 archive layout, image conventions and local export commands. Python 3.10+ is
 required to generate the archive; reading it only needs a Markdown reader.
+
+## Chupu update notice
+
+The Chupu page has its own static update notice rather than loading the Chirpy
+app bundle. During a Jekyll build, `_plugins/chupu-release.rb` fingerprints the
+game directory, stamps the HTML and local JS/CSS URLs, and writes
+`/games/chupu/version.json`. An already-open game checks that file while visible
+or when it comes back into focus. It navigates to a fresh URL only after the
+player chooses to update. A new article alone does not change the game version.
+
+Chirpy's offline cache remains enabled for the rest of the blog. The game path
+is excluded from new service-worker cache writes; a previously cached game
+page may need one fresh URL to pick up the update client in the first place.

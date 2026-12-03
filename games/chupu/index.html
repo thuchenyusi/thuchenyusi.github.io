@@ -5,45 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="取材于唐李翱《五木经》的樗蒲网页版，支持 2 至 5 席，真人与电脑可混合对弈。">
 <title>樗蒲 · 宜有阁</title>
-<link rel="stylesheet" href="style.css?v=ending-spotlight-contrast">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="chupu-icon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="chupu-icon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="宜有阁">
+<meta property="og:title" content="樗蒲 · 宜有阁">
+<meta property="og:url" content="https://blog.yurich.me/games/chupu/">
+<meta property="og:image" content="https://blog.yurich.me/games/chupu/chupu-share.png?v=square-safe">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="宜有阁《樗蒲》，旁边是一枚朱漆陶马图标。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=phone-overview">
 <script defer src="engine.js?v=right-hand-bends"></script>
 <script defer src="setup.js?v=named-finish"></script>
 <script defer src="track.js?v=even-weave"></script>
 <script defer src="record.js?v=named-finish"></script>
-<script defer src="game.js?v=winner-palette"></script>
+<script defer src="game.js?v=phone-overview"></script>
 </head>
 <body>
-<main id="game-page">
-  <header class="mast"><h1>樗蒲</h1></header>
+<main id="game-page" data-screen="setup" data-phase="ready">
+  <header class="mast">
+    <h1>樗蒲</h1>
+    <p class="mobile-ui play-key"><span><i class="legend-stone" aria-hidden="true"></i>矢</span><span><i class="legend-landing" aria-hidden="true"></i>落子点</span></p>
+    <button id="mobile-restart" class="mobile-ui secondary" type="button">重新开局</button>
+  </header>
   <section id="setup-panel" class="setup-panel" aria-label="开局设置">
   <div class="toolbar">
     <div class="field"><label for="player-count">人数</label><select id="player-count"><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="5">5 人</option></select></div>
     <div class="field"><label for="capture">击马规则</label><select id="capture"><option value="pass">经过即击落</option><option value="end">停在同处才击落</option></select></div>
-    <div class="setup-actions">
-      <button id="setup-random" type="button" class="secondary" aria-label="随机行棋顺序">随机</button>
-      <button id="setup-start" type="button" class="setup-commit">开局</button>
-    </div>
   </div>
-  <div id="seat-settings" class="seat-settings" aria-label="行棋顺序，从左至右"></div>
+  <div id="seat-settings" class="seat-settings" aria-label="行棋顺序"></div>
+  <div class="setup-actions">
+    <button id="setup-random" type="button" class="secondary" aria-label="随机行棋顺序">随机</button>
+    <button id="setup-start" type="button" class="setup-commit">开局</button>
+  </div>
   <p id="seat-feedback" class="sr-only" role="status" aria-live="polite"></p>
   </section>
   <div class="arena">
     <section class="board-panel" aria-labelledby="track-title">
-      <div class="board-head"><h2 id="track-title">一百二十矢</h2></div>
-      <p class="board-key board-symbols"><span><i class="legend-stone" aria-hidden="true"></i>矢</span><span><i class="legend-landing" aria-hidden="true"></i>落子点</span></p>
-      <div class="felt-board">
-        <div id="board" class="board" role="img" aria-label="棋盘"></div>
+      <div class="board-stage">
+        <div class="board-heading">
+          <div class="board-head"><h2 id="track-title">一百二十矢</h2></div>
+          <p class="board-key board-symbols"><span><i class="legend-stone" aria-hidden="true"></i>矢</span><span><i class="legend-landing" aria-hidden="true"></i>落子点</span></p>
+        </div>
+        <div class="felt-board">
+          <div id="board" class="board" role="img" aria-label="棋盘"></div>
+        </div>
       </div>
       <div id="stables" class="stable-row" aria-label="各方马匹位置"></div>
+      <p id="match-recent" class="mobile-ui match-recent"></p>
     </section>
     <section class="turn-panel" aria-labelledby="turn-title">
-      <h2 id="turn-title">投五木</h2>
-      <p class="win-rule"><strong>怎么赢</strong>：先把己方四匹马全部送到终点。</p>
-      <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
-      <div id="dice" class="dice" aria-hidden="true"></div>
-      <p id="result" class="result" hidden></p>
-      <button id="roll" type="button" class="primary" hidden>投五木</button>
-      <div id="moves" class="moves" aria-label="可走的马"></div>
+      <div class="turn-controls">
+        <h2 id="turn-title" tabindex="-1">投五木</h2>
+        <p class="win-rule desktop-win-rule"><strong>怎么赢</strong>：先把己方四匹马全部送到终点。</p>
+        <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="dice" class="dice" aria-hidden="true"></div>
+        <p id="result" class="result" hidden></p>
+        <button id="roll" type="button" class="primary" hidden>投五木</button>
+        <div id="moves" class="moves" aria-label="可走的马"></div>
+      </div>
+      <div class="turn-extras">
+      <p class="mobile-ui win-rule"><strong>怎么赢</strong>：先把己方四匹马全部送到终点。</p>
       <details id="cast-guide" class="cast-guide">
         <summary>怎么玩</summary>
         <div class="cast-content">
@@ -66,6 +94,7 @@
         </div>
       </details>
       <div class="log-panel"><h3>对局记录</h3><ol id="log" role="list" aria-label="对局记录"></ol></div>
+      </div>
     </section>
   </div>
   <section class="notes" aria-labelledby="notes-title">

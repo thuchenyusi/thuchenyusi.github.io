@@ -12,8 +12,11 @@ h1,h2,h3,p { margin:0; }
 h1,h2 { font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif; }
 .mast { border-bottom:1px solid var(--line); padding:.1rem 0 .65rem; }
 h1 { font-size:clamp(2.7rem,7vw,4.45rem); line-height:1.07; letter-spacing:.1em; }
-.setup-panel { margin:.9rem 0 1rem; }
-.toolbar { display:grid; grid-template-columns:auto minmax(0,max-content) auto; gap:clamp(.28rem,1.6vw,1rem); align-items:end; }
+.setup-panel { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 clamp(.28rem,1.6vw,1rem); align-items:end; margin:.9rem 0 1rem; }
+.setup-panel .seat-settings { grid-area:2/1/3/-1; }
+.setup-panel .setup-actions { grid-area:1/2/2/3; }
+.setup-panel .toolbar { grid-area:1/1/2/2; }
+.toolbar { display:grid; grid-template-columns:auto minmax(0,max-content); gap:clamp(.28rem,1.6vw,1rem); align-items:end; }
 .toolbar select { min-width:0; width:100%; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
 .field:not([hidden]) { display:grid; }
@@ -415,3 +418,206 @@ th,td { border:1px solid var(--line); padding:.25rem .45rem; }
 .ending-preview-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin-bottom:.65rem; }
 .ending-preview-actions button { padding:.3rem .75rem; background:var(--paper); }
 #preview-player { background:var(--red); color:#fffaf1; border-color:var(--red); font-weight:700; }
+
+/* The same game state has a dedicated setup and play layout on a phone. */
+.mobile-ui { display:none; }
+@media (max-width:760px), (max-width:1050px) and (max-height:540px) and (orientation:landscape) {
+  #game-page { width:calc(100% - 1rem); padding:.55rem 0 1.5rem; overflow-anchor:none; }
+  #game-page .mast { display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:0 .2rem .48rem; }
+  #game-page h1 { font-size:2.35rem; }
+  #game-page .arena { display:flex; flex-direction:column; align-items:stretch; gap:.55rem; }
+  #game-page .board-panel,#game-page .board-stage,#game-page .turn-panel { display:contents; }
+  #game-page .board-heading { order:0; display:flex; align-items:center; justify-content:space-between; width:100%; gap:.3rem; padding-inline:.22rem; }
+  #game-page .board-heading h2 { font-size:1.14rem; white-space:nowrap; }
+  #game-page .board-key { margin:0; font-size:.75rem; }
+  #game-page .felt-board {
+    order:1; align-self:center; width:min(100%,max(15rem,calc(100svh - 18.25rem)));
+    margin:0; padding:.24rem .3rem; border-width:3px;
+  }
+  #game-page #stables { order:3; margin:.25rem 0 0; }
+  #game-page .turn-extras { order:4; min-width:0; }
+  #game-page .turn-extras .mobile-ui { display:block; }
+  #game-page .desktop-win-rule { display:none; }
+
+  #game-page[data-screen="setup"] :is(.board-heading,.felt-board,#stables,.turn-controls,.log-panel) { display:none; }
+  #game-page[data-screen="setup"] .setup-panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:.65rem .55rem; margin:.8rem 0; }
+  #game-page[data-screen="setup"] :is(.toolbar,.setup-actions) { display:contents; }
+  #game-page[data-screen="setup"] .toolbar .field { order:0; }
+  #game-page[data-screen="setup"] .toolbar select { width:100%; font-size:1rem; }
+  #game-page[data-screen="setup"] .seat-settings { order:1; grid-area:auto / 1 / auto / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.44rem; margin:0; }
+  #game-page[data-screen="setup"] .seat-card { grid-template-rows:none; grid-auto-rows:minmax(2.75rem,auto); gap:.2rem; padding:.3rem; }
+  #game-page[data-screen="setup"] .seat-icon { min-width:2.75rem; min-height:2.75rem; }
+  #game-page[data-screen="setup"] .seat-icon .horse-piece { width:1.9rem; }
+  #game-page[data-screen="setup"] .seat-select { min-height:2.75rem; font-size:1rem; padding-inline:.3rem 1rem; background-position:right .36rem center; }
+  #game-page[data-screen="setup"] #setup-random { order:2; width:100%; margin:0; font-size:1rem; }
+  #game-page[data-screen="setup"] #setup-start { order:2; width:100%; min-height:2.9rem; font-size:1.08rem; }
+  #game-page[data-screen="play"] .setup-panel { display:none; }
+  #game-page[data-screen="play"] #mobile-restart { display:inline-block; margin:0; font-size:.95rem; white-space:nowrap; }
+
+  #game-page .turn-controls {
+    order:2; position:sticky; bottom:0; z-index:5; display:grid;
+    grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"title title" "status status" "dice result" "action action";
+    align-items:center; gap:.23rem .42rem; padding:.35rem .48rem max(.44rem,env(safe-area-inset-bottom));
+    border:1px solid var(--line); border-radius:.65rem; background:var(--card); box-shadow:0 -2px 8px #60452822;
+  }
+  #game-page #turn-title { grid-area:title; font-size:1.12rem; line-height:1.3; }
+  #game-page #turn-title[data-team]::before { content:""; display:inline-block; vertical-align:.05em; width:.65rem; height:.65rem; margin-inline-end:.36rem; border-radius:50%; background:var(--turn-color,var(--ink)); border:1px solid #37282175; }
+  #turn-title[data-team="red"] { --turn-color:#a63d32; }
+  #turn-title[data-team="green"] { --turn-color:#287269; }
+  #turn-title[data-team="gold"] { --turn-color:#d7a136; }
+  #turn-title[data-team="white"] { --turn-color:#fffaf0; }
+  #turn-title[data-team="black"] { --turn-color:#2f3637; }
+  #game-page #status { grid-area:status; min-height:0; font-size:.86rem; line-height:1.25; overflow-wrap:anywhere; }
+  #game-page .turn-controls .dice { grid-area:dice; gap:.19rem; margin:0; width:min(100%,12.5rem); }
+  #game-page .turn-controls .die { min-height:2.25rem; font-size:.69rem; }
+  #game-page .turn-controls .wood-icon { width:.96rem; }
+  #game-page #result { grid-area:result; min-height:0; line-height:1.2; font-size:.82rem; padding-block:.26rem; white-space:nowrap; }
+  #game-page #roll { grid-area:action; margin:.1rem 0 0; min-height:2.8rem; }
+  #game-page #roll:disabled { display:none; }
+  #game-page #moves { grid-area:action; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; max-height:7.2rem; overflow-y:auto; overscroll-behavior:contain; }
+  #game-page #moves:empty { display:none; }
+  #game-page #moves button { min-width:0; padding:.13rem .26rem; gap:.28rem; justify-content:center; font-size:.82rem; line-height:1.2; }
+  #game-page #moves button:focus-visible { outline-offset:-3px; }
+  #game-page .full-move-label { display:none; }
+  #game-page .compact-move-label { display:inline; overflow-wrap:anywhere; }
+  #game-page .stack-prompt { grid-column:1/-1; font-size:.8rem; }
+  #game-page .turn-extras .log-panel { margin-top:.55rem; }
+}
+
+/* Wide screens spend vertical space on the square board, not on setup. */
+@media (min-width:1120px) and (min-aspect-ratio:4/3) {
+  #game-page {
+    --board-budget:min(49vw,max(24rem,calc(100svh - 8.25rem)));
+    width:min(calc(100% - 2rem),calc(var(--board-budget) + 55rem));
+    padding:.75rem 0 1.8rem;
+    display:grid;
+    grid-template-columns:minmax(12.5rem,.87fr) minmax(0,var(--board-budget)) minmax(16rem,1fr);
+    grid-template-rows:auto auto auto 1fr auto;
+    grid-template-areas:"mast mast mast" "setup board turn" "stables board turn" ". board turn" "notes notes notes";
+    gap:.68rem clamp(.65rem,1.15vw,1.35rem);
+    align-items:start;
+  }
+  #game-page[hidden] { display:none; }
+  #game-page .mast { grid-area:mast; padding:0 .15rem .42rem; }
+  #game-page h1 { font-size:clamp(2.3rem,2.35vw,3.1rem); }
+  #game-page .arena,#game-page .board-panel { display:contents; }
+  #game-page .board-stage,#game-page .setup-panel {
+    min-width:0; border:1px solid var(--line); border-radius:.65rem;
+    padding:clamp(.55rem,1vw,.85rem); background:var(--card);
+  }
+  #game-page .board-stage { grid-area:board; }
+  #game-page .board-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.4rem; }
+  #game-page .board-heading h2 { font-size:clamp(1.35rem,1.48vw,1.65rem); }
+  #game-page .board-heading .board-symbols { margin:0; font-size:.83rem; }
+  #game-page .felt-board { margin:.34rem 0 0; }
+  #game-page .stone-index { font-size:clamp(.62rem,1.65cqw,1rem); }
+  #game-page .board .hazard-name { font-size:clamp(.56rem,1.9cqw,.9rem); }
+  #game-page .setup-panel { grid-area:setup; grid-template-columns:minmax(0,1fr); gap:.53rem; margin:0; }
+  #game-page .setup-panel .toolbar { grid-area:auto; grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); gap:.42rem; }
+  #game-page .setup-panel .toolbar select { min-width:0; padding-inline:.38rem; font-size:.91rem; }
+  #game-page .setup-panel .seat-settings { grid-area:auto; display:grid; gap:.3rem; margin:0; }
+  #game-page .seat-card {
+    grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,.85fr);
+    grid-template-rows:auto; align-items:center; gap:.2rem; padding:.16rem .24rem;
+  }
+  #game-page .seat-badge { justify-content:flex-start; gap:.14rem; }
+  #game-page .seat-icon { width:clamp(1.6rem,2.25vw,2.35rem); height:2rem; }
+  #game-page .seat-icon .horse-piece { width:clamp(1.5rem,1.85vw,2rem); }
+  #game-page .seat-select { min-height:1.95rem; }
+  #game-page .seat-color { min-height:1.55rem; padding-inline:.17rem .62rem; background-position:right .19rem center; }
+  #game-page .setup-panel .setup-actions { grid-area:auto; width:100%; }
+  #game-page #setup-start { flex:1; }
+  #game-page .setup-panel #setup-random { margin-left:0; }
+  #game-page #stables { grid-area:stables; margin:0; }
+  #game-page .turn-panel { grid-area:turn; min-height:0; }
+  #game-page #status { min-height:2.4em; }
+  #game-page #log { max-height:clamp(9rem,calc(100svh - 34rem),29rem); }
+  #game-page .notes { grid-area:notes; margin-top:.28rem; }
+}
+
+/* Phone matches show a compact overview instead of stacking full-size panels. */
+@media (max-width:760px), (max-width:1050px) and (max-height:540px) and (orientation:landscape) {
+  #game-page[data-screen="play"] { --match-seats:5; padding-top:.32rem; }
+  #game-page[data-screen="play"] .mast { padding:0 .14rem .24rem; gap:.35rem; }
+  #game-page[data-screen="play"] h1 { font-size:1.88rem; }
+  #game-page[data-screen="play"] #mobile-restart { padding:.13rem .4rem; font-size:.87rem; }
+  #game-page[data-screen="play"] .play-key { display:flex; align-items:center; margin-left:auto; gap:.54rem; font-size:.72rem; white-space:nowrap; }
+  #game-page[data-screen="play"] .board-heading { clip-path:inset(50%); position:absolute; width:1px; height:1px; overflow:hidden; white-space:nowrap; }
+  #game-page[data-screen="play"] .arena { gap:.32rem; }
+  #game-page[data-screen="play"] .felt-board {
+    width:min(100%,max(13.5rem,calc(100svh - 14.75rem - var(--match-seats) * 1.18rem)));
+    margin-top:.32rem;
+  }
+  #game-page[data-screen="play"] .turn-controls {
+    position:static; grid-template-columns:minmax(0,1fr) minmax(0,.85fr);
+    grid-template-areas:"title result" "dice action" "choices choices";
+    gap:.22rem .32rem; padding:.32rem .42rem;
+    box-shadow:none;
+  }
+  #game-page[data-screen="play"] #status {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+  }
+  #game-page[data-screen="play"] .turn-controls .dice { width:100%; max-width:11.2rem; }
+  #game-page[data-screen="play"] .turn-controls .die { min-height:1.9rem; }
+  #game-page[data-screen="play"] .turn-controls .wood-icon { width:.8rem; }
+  #game-page[data-screen="play"] #result { justify-self:end; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  #game-page[data-screen="play"] #roll { width:100%; margin:0; }
+  #game-page[data-screen="play"] #moves { grid-area:choices; grid-template-columns:repeat(4,minmax(0,1fr)); max-height:2.9rem; }
+  #game-page[data-screen="play"] #moves .horse-piece { display:none; }
+  #game-page[data-screen="play"] #moves button { padding:.1rem .15rem; }
+  #game-page[data-screen="play"] #moves:has(.stack-prompt) { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:4.15rem; }
+  #game-page[data-screen="play"] #stables {
+    gap:.08rem; margin:0; border:1px solid var(--line); border-radius:.46rem; padding:.13rem .25rem;
+    background:var(--card);
+  }
+  #game-page[data-screen="play"] .stable {
+    grid-template-columns:2.2rem minmax(0,1fr);
+    gap:.14rem; padding:0 .13rem; border:0; border-radius:.19rem;
+    background:transparent; min-height:1.12rem;
+  }
+  #game-page[data-screen="play"] .stable.current-stable { box-shadow:inset 2px 0 var(--team); background:#eae0c5; }
+  #game-page[data-screen="play"] .stable-key {
+    position:relative; justify-self:start; width:.97rem; height:.97rem; margin-left:.14rem;
+    font-size:.64rem;
+  }
+  #game-page[data-screen="play"] .stable-key::after {
+    position:absolute; inset-inline-start:calc(100% + .21rem); content:attr(data-operator);
+    color:var(--muted); font-size:.63rem; font-weight:500;
+  }
+  #game-page[data-screen="play"] .stable-slots { gap:.08rem; }
+  #game-page[data-screen="play"] .stable-slot {
+    height:1.06rem; border:0; background:#f5edd9; box-shadow:none;
+    font:600 .73rem/1.05 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  }
+  #game-page[data-screen="play"] .stable-slot > * { display:none; }
+  #game-page[data-screen="play"] .stable-slot::before { content:attr(data-summary); white-space:nowrap; }
+  #game-page[data-screen="play"] .stable-slot.arrived { color:#31564a; background:#e9efe0; }
+  #game-page[data-screen="play"] .match-recent {
+    order:4; display:block; padding:0 .18rem; font-size:.73rem; line-height:1.42; color:var(--muted);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #game-page[data-screen="play"] .turn-extras { order:5; margin-top:.25rem; }
+}
+
+@media (max-width:1050px) and (max-height:540px) and (orientation:landscape) {
+  #game-page[data-screen="play"] {
+    --land-board:min(43vw,calc(100svh - 1rem));
+    display:grid; grid-template-columns:minmax(0,var(--land-board)) minmax(0,1fr) minmax(8.2rem,.76fr);
+    grid-template-areas:"board mast mast" "board play stable" "board recent stable" "extra extra extra" "notes notes notes";
+    grid-template-rows:auto auto 1fr auto auto; align-items:start; gap:.3rem .48rem;
+  }
+  #game-page[hidden] { display:none; }
+  #game-page[data-screen="play"] .arena { display:contents; }
+  #game-page[data-screen="play"] .mast { grid-area:mast; }
+  #game-page[data-screen="play"] .felt-board { grid-area:board; width:100%; min-width:0; margin:0; align-self:start; }
+  #game-page[data-screen="play"] .turn-controls { grid-area:play; }
+  #game-page[data-screen="play"] #stables { grid-area:stable; }
+  #game-page[data-screen="play"] .match-recent { grid-area:recent; }
+  #game-page[data-screen="play"] .turn-extras { grid-area:extra; }
+  #game-page[data-screen="play"] .notes { grid-area:notes; }
+  #game-page[data-screen="play"] #moves { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:6rem; }
+  #game-page[data-screen="play"] #result { padding-inline:.24rem; font-size:.72rem; }
+  #game-page[data-screen="play"] #result::before { display:none; }
+  #game-page[data-screen="play"] .stable { grid-template-columns:1.85rem minmax(0,1fr); gap:.08rem; }
+  #game-page[data-screen="play"] .stable-slot { font-size:.66rem; }
+}

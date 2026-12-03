@@ -1,7 +1,7 @@
 'use strict';
 const C=globalThis.Chupu;
 const $=id=>document.getElementById(id);
-const ui=Object.fromEntries(['mode','level','level-field','reset','scores','board','positions','start-red','start-green','stable-red','stable-green','turn-title','status','dice','result','roll','moves','log'].map(id=>[id,$(id)]));
+const ui=Object.fromEntries(['mode','level','level-field','reset','scores','board','positions','start-red','start-green','stable-red','stable-green','cast-king-list','cast-common-list','cast-mixed','turn-title','status','dice','result','roll','moves','log'].map(id=>[id,$(id)]));
 const side=['朱方','青方'];
 let h, player, cast, last, phase, message, history, timer;
 const cells=[];
@@ -78,14 +78,8 @@ function render(){
   const positions=h.map((horses,p)=>side[p]+'：'+horses.map((n,i)=>(i+1)+'号 '+position(n)).join('、')).join('　');
   ui.positions.textContent=positions;
   ui.board.setAttribute('aria-label','蛇形棋盘。'+positions);
-  ui.dice.replaceChildren(...Array.from({length:5},(_,i)=>{
-    const el=document.createElement('div');
-    const face=last?.faces[i];
-    el.className='die'+(face?' black':'');
-    const show=i<2&&last&&(last.faces.some(v=>v!==last.faces[0])||last.marked);
-    el.textContent=face===undefined?'·':show?(face?'雉':'犊'):(face?'玄':'白');
-    return el;
-  }));
+  ui.dice.replaceChildren(...woodFaces(last).map(makeWood));
+  markCurrentCast();
   ui.result.textContent=last?last.name+' · '+last.steps+' 步'+(last.king?' · 王采':''):'尚未投木';
   ui.moves.replaceChildren();
   if(!isComputer()) for(const m of active){
@@ -157,4 +151,54 @@ ui.mode.addEventListener('change',()=>{
   }
   previousMode=ui.mode.value;start();
 });
+const guideRows=new Map();
+function woodFaces(value){
+  const mixed=value?.faces.some(face=>face!==value.faces[0]);
+  return Array.from({length:5},(_,i)=>{
+    if(!value)return '·';
+    const black=value.faces[i];
+    if(i<2&&(mixed||value.marked))return black?'雉':'犊';
+    return black?'玄':'白';
+  });
+}
+function makeWood(label){
+  const wood=document.createElement('span');
+  wood.className='die'+(label==='玄'||label==='雉'?' black':'');
+  wood.textContent=label;
+  return wood;
+}
+function buildCastGuide(){
+  const examples=[...C.odds.values()].map(({r})=>r)
+    .filter(r=>r.steps)
+    .sort((a,b)=>b.steps-a.steps);
+  for(const sample of examples){
+    const row=document.createElement('li');
+    row.className='cast-card';
+    const title=document.createElement('strong');
+    title.textContent=sample.name==='𢳚'?'𢳚（捣）':sample.name;
+    const count=document.createElement('span');
+    count.className='cast-count';
+    count.textContent=sample.steps+' 步';
+    const top=document.createElement('div');
+    top.className='cast-head';
+    top.append(title,count);
+    const wood=document.createElement('div');
+    wood.className='cast-woods';
+    const faces=woodFaces(sample);
+    wood.setAttribute('role','img');
+    wood.setAttribute('aria-label','示例木面：'+faces.join('、'));
+    wood.replaceChildren(...faces.map(makeWood));
+    row.append(top,wood);
+    ui[sample.king?'cast-king-list':'cast-common-list'].append(row);
+    guideRows.set(sample.name,row);
+  }
+  guideRows.set('杂采',ui['cast-mixed']);
+}
+function markCurrentCast(){
+  for(const [name,row] of guideRows){
+    if(last?.name===name)row.setAttribute('aria-current','true');
+    else row.removeAttribute('aria-current');
+  }
+}
+buildCastGuide();
 start();

@@ -22,6 +22,21 @@
     <div class="field" id="level-field"><label for="level">电脑难度</label><select id="level"><option value="easy">入门 · 随机择马</option><option value="normal" selected>进阶 · 权衡当前局面</option><option value="hard">高手 · 推算下一掷</option></select></div>
     <button id="reset" type="button" class="secondary">重新开局</button>
   </div>
+  <details id="cast-guide" class="cast-guide">
+    <summary><span>五木速查卡</span><small>看木面、认采名、查步数</small></summary>
+    <div class="cast-content">
+      <p class="cast-intro">每组画出一种掷法。玄是黑面，白是白面；有纹的两枚木子会显示雉或犊。木子的排列顺序不计。</p>
+      <section class="cast-group" aria-labelledby="cast-king">
+        <h2 id="cast-king">王采 <small>可以过关，走完还能再投</small></h2>
+        <ul id="cast-king-list" class="cast-grid"></ul>
+      </section>
+      <section class="cast-group" aria-labelledby="cast-common">
+        <h2 id="cast-common">甿采 <small>按步数走，不能过关</small></h2>
+        <ul id="cast-common-list" class="cast-grid"></ul>
+      </section>
+      <p id="cast-mixed" class="cast-mixed"><strong>杂采</strong>：没配成上述十种采，就不走马，换对方投。</p>
+    </div>
+  </details>
   <div class="arena">
     <section class="board-panel" aria-labelledby="track-title">
       <div class="board-head"><h2 id="track-title">一百二十矢</h2><div id="scores" class="scores"></div></div>
@@ -35,6 +50,7 @@
     </section>
     <section class="turn-panel" aria-labelledby="turn-title">
       <h2 id="turn-title">朱方先投</h2>
+      <p class="win-rule"><strong>怎么赢</strong>：先让己方三匹马都到达或越过第 120 格的一方获胜。</p>
       <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
       <div id="dice" class="dice" aria-hidden="true"></div>
       <p id="result" class="result">尚未投木</p>
@@ -59,7 +75,6 @@
       <p>唐代李翱《五木经》记有五木、四王采与六甿采、一百二十矢、两关一坑，以及王采和击马可再投。本文所显示的十种采名与步数取自该文，点数作为步数是本页的实现约定。<a href="https://zh.wikisource.org/wiki/五木經">读《五木经》（《全唐文》卷六三八）</a></p>
       <p>网页采用双人各三马、固定关位、踩坑退四格、可自由择马、击马回起点和越线即到。普通格允许同方叠马；终点不击马。原文有「行不择筴马」「不越坑」，本页在择马和过坑方面作了不同处理。</p>
       <p>投木按五枚各自等概率的黑白面模拟；为区分同色的卢与雉、白与犊，本页在全同色时额外等概率决定两枚纹样是否显现。混色时，前两枚按雉、犊计；未配入原文十采的组合归为杂采（零步）。这些是游戏约定，不代表古代木具形制或投掷概率。</p>
-      <table><caption>采名与步数</caption><thead><tr><th scope="col">分类</th><th scope="col">按步数从高到低</th></tr></thead><tbody><tr><th scope="row">王采</th><td>卢 16、雉 14、犊 10、白 8</td></tr><tr><th scope="row">甿采</th><td>开 12、塞 11、塔 5、秃 4、橛 3、𢳚 2</td></tr></tbody></table>
     </details>
   </section>
 </main>

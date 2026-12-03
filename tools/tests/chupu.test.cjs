@@ -7,18 +7,18 @@ const state=(a,b=[0,0,0,0],u=[0,1,2,3],v=[0,1,2,3])=>({h:[a,b],groups:[u,v]});
 const plan=(s,c,i=0,mode='pass',n=0)=>C.legal(s,0,c,mode).filter(x=>x.i===i)[n];
 
 test('32 faces, all counts and royal signature examples',()=>{
-  const target={'卢':1,'白':1,'雉':1,'犊':1,'开':2,'塞':2,'塔':3,'秃':3,'橛':9,'𢳚':9};
+  const target={'盧':1,'白':1,'雉':1,'犢':1,'開':2,'塞':2,'塔':3,'禿':3,'撅':9,'𢳚':9};
   assert.deepEqual(Object.fromEntries([...C.odds].map(([k,v])=>[k,v.n])),target);
-  for(const [mask,expected,steps] of [[31,'卢',16],[0,'白',8],[28,'雉',14],[3,'犊',10]]){
+  for(const [mask,expected,steps] of [[31,'盧',16],[0,'白',8],[28,'雉',14],[3,'犢',10]]){
     const cast=C.draw(mask);
     assert.equal(cast.name,expected);assert.equal(cast.steps,steps);assert.ok(cast.king);
   }
   // Independent count-key table transcribed as golden outcomes of reference v2.
-  const expected=['白','开','塔','秃','犊','撅','枭','雉','卢','塞'];
+  const expected=['白','開','塔','禿','犢','撅','𢳚','雉','盧','塞'];
   const byKey={'00':0,'11':1,'10':2,'42':3,'22':4,'20':5,'21':5,'31':6,'32':6,'30':7,'52':8,'41':9};
   for(let i=0;i<32;i++){
     const r=C.draw(i);const key=''+r.faces.filter(Boolean).length+r.faces.slice(0,2).filter(Boolean).length;
-    assert.equal({'橛':'撅','𢳚':'枭'}[r.name]||r.name, expected[byKey[key]]);
+    assert.equal(r.name, expected[byKey[key]]);
     assert.deepEqual(C.roll(()=>i/32+.001),r);
   }
 });

@@ -1,0 +1,31 @@
+Chupu Ming A and B are webfont subsets of Hanazono Mincho (2017-09-04),
+provided through Debian's fonts-hanazono 20170904-3 package.
+Project: https://fonts.jp/hanazono/
+Source archive: https://deb.debian.org/debian/pool/main/f/fonts-hanazono/fonts-hanazono_20170904.orig.tar.bz2
+
+The subsets retain only the game's classical text and cast characters.
+Distributed under the upstream Hanazono Font License below.
+
+-----------------------------------------------------------
+Hanazono Font License
+-----------------------------------------------------------
+
+This font is a free software.
+Unlimited permission is granted to use, copy, and distribute it, with
+or without modification, either commercially and noncommercially.
+THIS FONT IS PROVIDED "AS IS" WITHOUT WARRANTY.
+License of this document is same as the font.
+
+Copyright 2008, 2009, 2010, 2011 GlyphWiki Project.
+
+Japanese Version:
+-----------------------------------------------------------
+花園フォント ライセンス
+-----------------------------------------------------------
+
+このフォントはフリー（自由な）ソフトウエアです。
+あらゆる改変の有無に関わらず、また商業的な利用であっても、自由に利用、
+複製、再配布することができますが、全て無保証とさせていただきます。
+このライセンス文書についても、フォントと同様の扱いとします。
+
+Copyright 2008, 2009, 2010, 2011 GlyphWiki Project.

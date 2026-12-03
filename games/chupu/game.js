@@ -1,0 +1,123 @@
+'use strict';
+const C=globalThis.Chupu;
+const $=id=>document.getElementById(id);
+const ui=Object.fromEntries(['mode','level','level-field','reset','scores','board','positions','turn-title','status','dice','result','roll','moves','log'].map(id=>[id,$(id)]));
+const side=['朱方','青方'];
+let h, player, cast, last, phase, message, history, timer;
+const cells=[];
+for(let row=0;row<10;row++) for(let col=0;col<12;col++){
+  const n=row*12+(row%2?12-col:col+1);
+  const el=document.createElement('div'), label=document.createElement('span'), pieces=document.createElement('div');
+  el.className='cell'+(C.GATES.includes(n)?' gate':n===C.PIT?' pit':n===C.FINISH?' finish':'');
+  label.textContent=C.GATES.includes(n)?'关 '+n:n===C.PIT?'坑 '+n:n===C.FINISH?'终 '+n:n;
+  pieces.className='pieces';
+  el.append(label,pieces);ui.board.append(el);cells[n]={el,pieces};
+}
+function name(p){return side[p]+(p===1&&ui.mode.value==='ai'?'（电脑）':'');}
+function position(n){return n===0?'起点':n===C.FINISH?'终点':String(n);}
+function log(t){history.unshift(t);history=history.slice(0,30);}
+function isComputer(){return player===1&&ui.mode.value==='ai';}
+function schedule(fn,ms){
+  clearTimeout(timer);timer=setTimeout(fn,ms);
+}
+function render(){
+  ui['level-field'].hidden=ui.mode.value!=='ai';
+  ui['turn-title'].textContent=phase==='won'?name(player)+'获胜':name(player)+'行棋';
+  ui.status.textContent=message;
+  ui.roll.disabled=phase!=='roll'||isComputer();
+  const active=phase==='move'?C.legal(h,player,cast):[];
+  const targets=new Set(active.map(m=>m.raw));
+  for(let n=1;n<=C.FINISH;n++){
+    cells[n].el.classList.toggle('target',targets.has(n));
+    cells[n].pieces.replaceChildren();
+  }
+  h.forEach((horses,p)=>horses.forEach((n,i)=>{
+    if(n===0||n===C.FINISH)return;
+    const token=document.createElement('span');
+    token.className='token'+(p?' green':'');
+    token.textContent=(p?'青':'朱')+(i+1);
+    cells[n].pieces.append(token);
+  }));
+  const payout=h.map((horses,p)=>side[p]+' '+horses.filter(n=>n===C.FINISH).length+'/3').join(' · ');
+  ui.scores.textContent=payout;
+  const positions=h.map((horses,p)=>side[p]+'：'+horses.map((n,i)=>(i+1)+'号 '+position(n)).join('、')).join('　');
+  ui.positions.textContent=positions;
+  ui.board.setAttribute('aria-label','蛇形棋盘。'+positions);
+  ui.dice.replaceChildren(...Array.from({length:5},(_,i)=>{
+    const el=document.createElement('div');
+    const face=last?.faces[i];
+    el.className='die'+(face?' black':'');
+    const show=i<2&&last&&(last.faces.some(v=>v!==last.faces[0])||last.marked);
+    el.textContent=face===undefined?'·':show?(face?'雉':'犊'):(face?'玄':'白');
+    return el;
+  }));
+  ui.result.textContent=last?last.name+' · '+last.steps+' 步'+(last.king?' · 王采':''):'尚未投木';
+  ui.moves.replaceChildren();
+  if(!isComputer()) for(const m of active){
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=(m.i+1)+'号马：'+position(m.from)+' 走到 '+position(m.to)+(m.pit?'（落坑）':m.captured.length?'（击马 ×'+m.captured.length+'）':'');
+    b.addEventListener('click',()=>move(m,true));
+    ui.moves.append(b);
+  }
+  ui.log.replaceChildren(...history.map(line=>{
+    const el=document.createElement('li');el.textContent=line;return el;
+  }));
+}
+function start(){
+  clearTimeout(timer);
+  h=[[0,0,0],[0,0,0]];player=0;cast=null;last=null;phase='roll';history=[];
+  message='朱方先投。';render();
+}
+function next(again, note, focus=false){
+  cast=null;
+  if(!again)player=1-player;
+  phase='roll';
+  message=note+'。'+name(player)+(again?'再投。':'投木。');
+  render();
+  if(isComputer())schedule(toss,650);
+  else if(focus)ui.roll.focus();
+}
+function toss(){
+  if(phase!=='roll')return;
+  cast=C.roll();last=cast;
+  const who=name(player);
+  const call=who+'掷出'+cast.name+'（'+cast.steps+'步）';
+  log(call);
+  const active=C.legal(h,player,cast);
+  if(!active.length){
+    next(cast.king,call+'，'+(cast.steps?'无马可走':'杂采不走'),!isComputer());
+    return;
+  }
+  phase='move';message=call+'。'+(isComputer()?'正在择马。':'请选择一匹马。');
+  render();
+  if(isComputer())schedule(()=>move(C.choose(h,player,cast,ui.level.value)),560);
+  else ui.moves.firstElementChild?.focus();
+}
+function move(m,focus=false){
+  if(phase!=='move'||!m)return;
+  const who=name(player);
+  h=C.apply(h,player,m);
+  const note=who+(m.i+1)+'号马到'+position(m.to)+(m.pit?'（落坑退回）':m.captured.length?'，击马 '+m.captured.length+' 匹':'');
+  log(note);
+  if(C.won(h,player)){
+    phase='won';message=who+'将三匹马全部送入终点。';render();
+    if(focus)ui.reset.focus();
+    return;
+  }
+  next(cast.king||m.captured.length>0,note,focus);
+}
+ui.roll.addEventListener('click',()=>{if(!isComputer())toss();});
+function resetIfConfirmed(){
+  if(history.length && phase!=='won' && !window.confirm('结束当前对局并重新开局？'))return;
+  start();
+}
+ui.reset.addEventListener('click',resetIfConfirmed);
+let previousMode=ui.mode.value;
+ui.mode.addEventListener('change',()=>{
+  if(history.length && phase!=='won' && !window.confirm('切换模式会结束当前对局，继续吗？')){
+    ui.mode.value=previousMode;return;
+  }
+  previousMode=ui.mode.value;start();
+});
+start();

@@ -4,6 +4,10 @@ icon: fas fa-flask
 order: 6
 ---
 
+## 网页游戏
+
+- [樗蒲]({{ '/games/chupu/' | relative_url }})：投五木、过双关，支持本地热座和三档电脑对手。
+
 ## C/C++
 
 - [cppreference](https://zh.cppreference.com/)

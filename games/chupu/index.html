@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="取材于唐李翱《五木经》的樗蒲网页版，支持同屏双人和三档人机对弈。">
+<title>樗蒲 · 宜有阁</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <header class="mast">
+    <a class="home" href="../../">宜有阁</a>
+    <p class="kicker">古戏新制 · 五木行马</p>
+    <h1>樗蒲</h1>
+    <p class="lede">掷五木，过双关。先将三匹马全部送入终点的一方获胜。</p>
+  </header>
+  <div class="toolbar">
+    <div class="field"><label for="mode">对局模式</label><select id="mode"><option value="ai">人机对弈</option><option value="local">本地热座</option></select></div>
+    <div class="field" id="level-field"><label for="level">电脑难度</label><select id="level"><option value="easy">入门 · 随机择马</option><option value="normal" selected>进阶 · 权衡当前局面</option><option value="hard">高手 · 推算下一掷</option></select></div>
+    <button id="reset" type="button" class="secondary">重新开局</button>
+  </div>
+  <div class="arena">
+    <section class="board-panel" aria-labelledby="track-title">
+      <div class="board-head"><h2 id="track-title">一百二十矢</h2><div id="scores" class="scores"></div></div>
+      <p class="board-key"><span>关：王采方可过</span><span>坑：踩中退至第 48 格</span></p>
+      <div id="board" class="board" role="img" aria-label="棋盘"></div>
+      <p id="positions" class="positions"></p>
+    </section>
+    <section class="turn-panel" aria-labelledby="turn-title">
+      <h2 id="turn-title">朱方先投</h2>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="dice" class="dice" aria-hidden="true"></div>
+      <p id="result" class="result">尚未投木</p>
+      <button id="roll" type="button" class="primary">投五木</button>
+      <div id="moves" class="moves" aria-label="可走的马"></div>
+      <div class="log-panel"><h3>对局记录</h3><ol id="log"></ol></div>
+    </section>
+  </div>
+  <section class="notes" aria-label="玩法和出处">
+    <details>
+      <summary>怎么玩</summary>
+      <ol>
+        <li>每方三匹马，同屏双人轮流操作。先投五木，再从按钮中选一匹可走的马；棋盘会圈出可到的位置。</li>
+        <li>过第 51、54 格的关需要王采。可跨过坑格；正好落在第 52 格会退到第 48 格。</li>
+        <li>落在对手所在的一般格，会把该格的对手马送回起点。击马或投出王采可以再投一次。</li>
+        <li>杂采或无马可走时自动结算。到达或走过第 120 格即入终点，先送完三匹马获胜。</li>
+      </ol>
+      <p>电脑与玩家用同一投木规则。入门随机选合法走法；进阶考虑过关、进度和击马；高手还按投木概率估计下一次行动。</p>
+    </details>
+    <details>
+      <summary>《五木经》与本页改编</summary>
+      <p>唐代李翱《五木经》记有五木、四王采与六甿采、一百二十矢、两关一坑，以及王采和击马可再投。本文所显示的十种采名与步数取自该文，点数作为步数是本页的实现约定。<a href="https://zh.wikisource.org/wiki/五木經">读《五木经》（《全唐文》卷六三八）</a></p>
+      <p>网页采用双人各三马、固定关位、踩坑退四格、可自由择马、击马回起点和越线即到。普通格允许同方叠马；终点不击马。原文有「行不择筴马」「不越坑」，本页在择马和过坑方面作了不同处理。</p>
+      <p>投木按五枚各自等概率的黑白面模拟；为区分同色的卢与雉、白与犊，本页在全同色时额外等概率决定两枚纹样是否显现。混色时，前两枚按雉、犊计；未配入原文十采的组合归为杂采（零步）。这些是游戏约定，不代表古代木具形制或投掷概率。</p>
+      <table><caption>采名与步数</caption><thead><tr><th scope="col">分类</th><th scope="col">按步数从高到低</th></tr></thead><tbody><tr><th scope="row">王采</th><td>卢 16、雉 14、犊 10、白 8</td></tr><tr><th scope="row">甿采</th><td>开 12、塞 11、塔 5、秃 4、橛 3、𢳚 2</td></tr></tbody></table>
+    </details>
+  </section>
+</main>
+<noscript>请启用 JavaScript 以游玩樗蒲。</noscript>
+</body>
+</html>

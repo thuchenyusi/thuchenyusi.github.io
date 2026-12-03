@@ -13,12 +13,23 @@ let hoveredMove=null, focusedMove=null, shownTarget=null;
 let endingExample=null;
 const calm=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const accents={
-  '卢':{key:'lu',pace:730},
+  '盧':{key:'lu',pace:730},
   '雉':{key:'zhi',pace:660},
-  '犊':{key:'du',pace:570},
+  '犢':{key:'du',pace:570},
   '白':{key:'bai',pace:520},
 };
-const castLabel=x=>x==='𢳚'?'捣':x;
+function castName(name,tag='span'){
+  const el=document.createElement(tag);
+  el.className='cast-name';el.lang='zh-Hant';el.textContent=name;
+  return el;
+}
+// The surrounding interface stays in simplified Chinese and in the system font.
+const castPhrase=/(掷出|投得)([盧雉開塞犢白塔禿撅𢳚])(?=[（，])/u;
+function paintCastPhrase(el,text){
+  const match=castPhrase.exec(text);
+  if(match)el.replaceChildren(text.slice(0,match.index)+match[1],castName(match[2]),text.slice(match.index+match[0].length));
+  else el.textContent=text;
+}
 const cells=[];
 const T=globalThis.ChupuTrack;
 const svgNS='http://www.w3.org/2000/svg';
@@ -174,10 +185,10 @@ function render(){
   ui['game-page'].dataset.phase=phase;
   ui['game-page'].style.setProperty('--match-seats',state.h.length);
   const recent=history[0];
-  ui['match-recent'].textContent=recent?recent.actor+'　'+recent.action:'尚无行棋记录';
+  paintCastPhrase(ui['match-recent'],recent?recent.actor+'　'+recent.action:'尚无行棋记录');
   ui['turn-title'].dataset.team=ready?'':seats[player].color;
   ui['turn-title'].textContent=ready?'投五木':phase==='won'?winnerTitle(player):name(player)+'行棋';
-  ui.status.textContent=message;
+  paintCastPhrase(ui.status,message);
   ui.status.hidden=ready||phase==='won';
   ui.roll.hidden=ready;
   ui.roll.disabled=phase!=='roll'||isComputer();
@@ -214,13 +225,14 @@ function render(){
   ui.result.hidden=!rolling&&!last;
   ui.result.dataset.cast=rolling?'rolling':(accents[last?.name]?.key||'plain');
   ui.result.classList.toggle('cast-reveal',phase==='reveal');
-  ui.result.textContent=rolling?'五木翻滚中…':last?castLabel(last.name)+' · '+last.steps+' 步'+(last.king?' · 王采':' · 甿采'):'';
+  if(!rolling&&last)ui.result.replaceChildren(castName(last.name),' · '+last.steps+' 步 · ',castName(last.king?'王采':'甿采'));
+  else ui.result.textContent=rolling?'五木翻滚中…':'';
   ui.moves.replaceChildren();
   if(!isComputer()&&active.length)renderChoices(active);
   ui.log.replaceChildren(...history.map(({actor,action})=>{
     const row=document.createElement('li'), who=document.createElement('span'), what=document.createElement('span');
     who.className='log-actor';who.textContent=actor;
-    what.className='log-action';what.textContent=action;
+    what.className='log-action';paintCastPhrase(what,action);
     row.append(who,what);return row;
   }));
 }
@@ -453,8 +465,8 @@ function reveal(pending){
   if(phase!=='rolling')return;
   cast=pending;last=cast;
   const who=name(player);
-  const call=who+'掷出'+castLabel(cast.name)+'（'+cast.steps+'步）';
-  log(player,R.cast(castLabel(cast.name),cast.steps));
+  const call=who+'掷出'+cast.name+'（'+cast.steps+'步）';
+  log(player,R.cast(cast.name,cast.steps));
   const active=legal();
   phase='reveal';
   message=call+(cast.king?'，王采。':'。');
@@ -629,9 +641,7 @@ function buildCastGuide(){
   for(const sample of examples){
     const row=document.createElement('li');
     row.className='cast-card';
-    const title=document.createElement('strong');
-    title.textContent=castLabel(sample.name);
-    if(sample.name==='𢳚')title.title='《五木经》传本作𢳚；也称枭';
+    const title=castName(sample.name,'strong');
     const count=document.createElement('span');
     count.className='cast-count';
     count.textContent=sample.steps+' 步';

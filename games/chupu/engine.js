@@ -10,10 +10,11 @@
 
   // Two marked woods (black calf / white pheasant), three plain woods.
   // Rows count marked black faces; columns count plain black faces.
+  // Names follow the individual throws described in the Five Woods Classic.
   const patterns = [
-    [['白',8,true],['塔',5],['橛',3],['雉',14,true]],
-    [['开',12],['橛',3],['𢳚',2],['塞',11]],
-    [['犊',10,true],['𢳚',2],['秃',4],['卢',16,true]]
+    [['白',8,true],['塔',5],['撅',3],['雉',14,true]],
+    [['開',12],['撅',3],['𢳚',2],['塞',11]],
+    [['犢',10,true],['𢳚',2],['禿',4],['盧',16,true]]
   ];
   function draw(mask) {
     const faces = Array.from({length:5}, (_,i)=>Boolean(mask & (1<<i)));

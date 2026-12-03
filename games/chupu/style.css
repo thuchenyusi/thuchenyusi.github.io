@@ -1,3 +1,12 @@
+/* Chupu Ming is a self-hosted subset of Hanazono Mincho; see fonts/LICENSE.txt. */
+@font-face {
+  font-family:"Chupu Ming"; src:url("fonts/ming-a-15a1c02e.woff2") format("woff2");
+  font-display:swap; unicode-range:U+0-FFFF;
+}
+@font-face {
+  font-family:"Chupu Ming"; src:url("fonts/ming-b-97c24f57.woff2") format("woff2");
+  font-display:swap; unicode-range:U+22CDA;
+}
 :root { color-scheme: light; --paper:#f5efdf; --card:#fcf7e9; --ink:#282a23; --muted:#56564a; --line:#b7a784; --wood:#dac59c; --wood-light:#e6d6b3; --red:#913323; --green:#23544b; --glint:#895c19; }
 * { box-sizing:border-box; }
 body { margin:0; color:var(--ink); background:radial-gradient(ellipse at top,#f9f4e8,var(--paper) 65%); font:1rem/1.6 system-ui,sans-serif; }
@@ -99,7 +108,8 @@ h2 { font-size:1.5rem; }
 .appendix-item { border-top:1px solid #d8c9aa; }
 .appendix-item:first-of-type { margin-top:.38rem; }
 .appendix-item > summary { padding:.32rem 0; }
-.appendix-text { max-width:42em; padding:.05rem .24rem .42rem .9rem; font:1.03rem/1.9 "Songti SC","Noto Serif CJK SC",SimSun,serif; }
+.notes [lang=zh-Hant], .cast-name { font-family:"Chupu Ming","Songti TC","Noto Serif CJK TC",serif; }
+.appendix-text { max-width:42em; padding:.05rem .24rem .42rem .9rem; font-size:1.03rem; line-height:1.9; }
 .appendix-text p { margin:.4rem 0 .62rem; }
 .appendix-era { display:inline-block; inline-size:2.8em; color:var(--muted); }
 .annotated-classic > p { margin:.55rem 0 .8rem; }
@@ -196,7 +206,7 @@ th,td { border:1px solid var(--line); padding:.25rem .45rem; }
 .result:is([data-cast="lu"],[data-cast="zhi"],[data-cast="du"],[data-cast="bai"]) { padding-inline-start:2.05rem; border-color:var(--cast-line); background:var(--cast-paper); color:var(--cast-ink); }
 .result:is([data-cast="lu"],[data-cast="zhi"],[data-cast="du"],[data-cast="bai"])::before { position:absolute; inset-block-start:50%; inset-inline-start:.55rem; display:grid; place-items:center; transform:translateY(-50%); line-height:1; font-size:1rem; }
 .result[data-cast="lu"] { --cast-line:#a7782a; --cast-paper:#f4deb0; --cast-ink:#5e3b18; }
-.result[data-cast="lu"]::before { content:"盧"; color:#ffedb4; background:#905920; border-radius:.17rem; padding:.13rem; font-family:serif; }
+.result[data-cast="lu"]::before { content:"盧"; color:#ffedb4; background:#905920; border-radius:.17rem; padding:.13rem; font-family:"Chupu Ming",serif; }
 .result[data-cast="lu"].cast-reveal { animation:cast-seal .7s ease-out both; }
 .result[data-cast="zhi"] { --cast-line:#b36a6a; --cast-paper:#f3d9d3; --cast-ink:#6d3045; }
 .result[data-cast="zhi"]::before { content:""; width:1.1rem; height:.84rem; background:repeating-linear-gradient(119deg,#ad5363 0 2px,#e6a098 2px 3px); border-radius:88% 8% 88% 8%; }

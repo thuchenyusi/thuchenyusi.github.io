@@ -1,78 +1,112 @@
 (function (root) {
   'use strict';
+
   const FINISH = 120;
-  const GATES = [51, 54];
-  const PIT = 52;
-  // Index: the two marked pieces showing black, then the three plain pieces showing black.
+  const HORSES = 4;
+  const MAX_PLAYERS = 5;
+  const GATES = Object.freeze([40, 80]);
+  const obstacles = new Map(GATES.flatMap(n => [[n-1,'坑'],[n,'关'],[n+1,'堑']]));
+  const hazardAt = n => obstacles.get(n) || '';
+
+  // Two marked woods (black calf / white pheasant), three plain woods.
+  // Rows count marked black faces; columns count plain black faces.
   const patterns = [
-    [['白',8,1],['𢳚',2,0],['秃',4,0],['杂采',0,0]],
-    [['开',12,0],['杂采',0,0],['杂采',0,0],['塞',11,0]],
-    [['杂采',0,0],['塔',5,0],['橛',3,0],['卢',16,1]]
+    [['白',8,true],['塔',5],['橛',3],['雉',14,true]],
+    [['开',12],['橛',3],['𢳚',2],['塞',11]],
+    [['犊',10,true],['𢳚',2],['秃',4],['卢',16,true]]
   ];
-  function draw(mask, marked = true) {
-    const faces = Array.from({length:5}, (_,i) => Boolean(mask & (1<<i)));
-    const a = +faces[0] + +faces[1], b = faces.slice(2).filter(Boolean).length;
-    let [name, steps, king] = patterns[a][b];
-    if (marked && mask === 31) [name,steps,king] = ['雉',14,1];
-    if (marked && mask === 0) [name,steps,king] = ['犊',10,1];
-    return {name,steps,king:Boolean(king),faces,marked};
+  function draw(mask) {
+    const faces = Array.from({length:5}, (_,i)=>Boolean(mask & (1<<i)));
+    const a=+faces[0]+ +faces[1], b=faces.slice(2).filter(Boolean).length;
+    const [name,steps,king=false]=patterns[a][b];
+    return {name,steps,king,faces};
   }
-  const odds = new Map();
-  for(let i=0;i<32;i++) for(const m of [false,true]){
-    const r=draw(i,m); odds.set(r.name,{r,n:(odds.get(r.name)?.n || 0)+1});
+  const odds=new Map();
+  for(let mask=0;mask<32;mask++){
+    const r=draw(mask), old=odds.get(r.name);
+    odds.set(r.name,old?{r:old.r,n:old.n+1}:{r,n:1});
   }
-  function roll(random = Math.random) { return draw(Math.floor(random()*32), random()<0.5); }
-  function legal(horses, turn, cast) {
-    if (!cast.steps) return [];
-    return horses[turn].flatMap((from,i) => {
-      const projected = from+cast.steps;
-      if(from===FINISH || (!cast.king && GATES.some(g => from<g && projected>=g))) return [];
-      const raw = Math.min(FINISH,projected);
-      const pit = raw===PIT;
-      const to = pit ? PIT-4 : raw;
-      const captured = !pit && to!==FINISH ? horses[1-turn].flatMap((p,j)=>p===to?[j]:[]) : [];
-      return [{i,from,to,raw,pit,captured}];
+  function roll(random=Math.random){return draw(Math.floor(random()*32));}
+  function initial(count=2){
+    if(!Number.isInteger(count)||count<2||count>MAX_PLAYERS)throw new RangeError('Player count must be 2–5');
+    return {h:Array.from({length:count},()=>Array(HORSES).fill(0)),
+      groups:Array.from({length:count},()=>Array.from({length:HORSES},(_,i)=>i))};
+  }
+  function nextPlayer(state,p){
+    const order=state.order;
+    return order?order[(order.indexOf(p)+1)%order.length]:(p+1)%state.h.length;
+  }
+  const randomPlayer=(state,random=Math.random)=>Math.floor(random()*state.h.length);
+  function members(g,i){return g.flatMap((v,j)=>v===g[i]?[j]:[]);}
+  function legal(state,turn,cast,capture='pass'){
+    const {h,groups}=state, own=h[turn], g=groups[turn];
+    return own.flatMap((from,i)=>{
+      if(g[i]!==i || from===FINISH || (!cast.king && hazardAt(from)))return [];
+      const limit=Math.min(FINISH,from+cast.steps);
+      let to=from;
+      while(to<limit){
+        to++;
+        if(!cast.king && hazardAt(to))break;
+      }
+      const hitEnd=capture==='end';
+      const captured=h.flatMap((horses,p)=>p===turn?[]:horses.flatMap((n,i)=>
+        n>from && n<FINISH && (hitEnd?n===to:n<=to)?[{p,i}]:[]));
+      const encounters=own.flatMap((n,j)=>g[j]===j && j!==i && n>GATES[0] && n>from && n<=to && n<FINISH?[{at:n,group:j}]:[])
+        .sort((a,b)=>a.at-b.at || a.group-b.group);
+      let plans=[[]];
+      for(const e of encounters)plans=plans.concat(plans.map(p=>p.concat(e)));
+      const hazard=hazardAt(to);
+      return plans.map(joins=>({i,crew:members(g,i),from,to,captured,joins,hazard,stopped:to<limit}));
     });
   }
-  function apply(horses, turn, move) {
-    const next = horses.map(p=>p.slice());
-    if(move){
-      next[turn][move.i]=move.to;
-      for(const i of move.captured) next[1-turn][i]=0;
+  function apply(state,turn,move){
+    const h=state.h.map(s=>s.slice()), groups=state.groups.map(s=>s.slice());
+    const g=groups[turn];
+    const crew=move.crew.concat(move.joins.flatMap(e=>members(state.groups[turn],e.group)));
+    const lead=Math.min(...crew);
+    for(const i of crew){
+      h[turn][i]=move.to;
+      g[i]=move.to===FINISH?i:lead;
     }
-    return next;
+    for(const {p,i} of move.captured){
+      h[p][i]=0;
+      groups[p][i]=i;
+    }
+    return {...state,h,groups};
   }
-  const won = (h,p)=>h[p].every(x=>x===FINISH);
-  function evaluate(h,p) {
-    if(won(h,p))return 10000;
-    if(won(h,1-p))return -10000;
-    const value=x=>x+(x>=GATES[0]?5:0)+(x>=GATES[1]?9:0)+(x===FINISH?32:0);
-    const score=side=>side.reduce((acc,x)=>acc+value(x),0)+new Set(side).size*1.3;
-    return score(h[p])-score(h[1-p]);
+  const won=(state,p)=>state.h[p].every(n=>n===FINISH);
+  const bonus=(cast,move)=>Boolean(cast.king || move?.captured.length);
+  function evaluate(state,p){
+    if(won(state,p))return 20000;
+    if(state.h.some((_,i)=>i!==p&&won(state,i)))return -20000;
+    const score=k=>state.h[k].reduce((total,n,i)=>total+n+(n>40?7:0)+(n>80?10:0)
+      +(n===FINISH?35:0)-(hazardAt(n)?12:0)+(state.groups[k][i]!==i?3:0),0);
+    return score(p)-Math.max(...state.h.flatMap((_,i)=>i===p?[]:[score(i)]));
   }
-  function forecast(h, mover, p) {
-    const base=evaluate(h,p);
+  function forecast(state,mover,p,capture){
+    const base=evaluate(state,p);
     return [...odds.values()].reduce((sum,{r,n})=>{
-      const choices=legal(h,mover,r).map(m=>evaluate(apply(h,mover,m),p));
-      const best=choices.length?(p===mover?Math.max(...choices):Math.min(...choices)):base;
-      return sum+best*n/64;
+      const choices=legal(state,mover,r,capture).map(m=>apply(state,mover,m));
+      if(!choices.length)return sum+base*n/32;
+      // Predict the next seat playing for itself, not as a teammate of every other opponent.
+      const best=choices.reduce((top,option)=>evaluate(option,mover)>evaluate(top,mover)?option:top);
+      return sum+evaluate(best,p)*n/32;
     },0);
   }
-  function choose(h,p,cast,difficulty,random=Math.random) {
-    const moves=legal(h,p,cast);
+  function choose(state,p,cast,difficulty,capture='pass',random=Math.random){
+    const moves=legal(state,p,cast,capture);
     if(!moves.length)return null;
     if(difficulty==='easy')return moves[Math.floor(random()*moves.length)];
     function score(m){
-      const next=apply(h,p,m);
-      const base=evaluate(next,p);
+      const next=apply(state,p,m), base=evaluate(next,p);
       if(won(next,p))return base;
-      const again=cast.king || m.captured.length>0;
+      const again=bonus(cast,m);
       if(difficulty==='normal')return base+(again?5:0);
-      return base*.25 + .75*forecast(next,again?p:1-p,p);
+      return base*.25+.75*forecast(next,again?p:nextPlayer(state,p),p,capture);
     }
     return moves.map(m=>[m,score(m)]).sort((a,b)=>b[1]-a[1])[0][0];
   }
-  const api={FINISH,GATES,PIT,draw,odds,roll,legal,apply,won,choose};
+  const api={FINISH,HORSES,MAX_PLAYERS,GATES,hazardAt,draw,odds,roll,initial,nextPlayer,randomPlayer,members,legal,apply,won,bonus,choose};
   if(typeof module==='object')module.exports=api;
   else root.Chupu=api;
 })(globalThis);

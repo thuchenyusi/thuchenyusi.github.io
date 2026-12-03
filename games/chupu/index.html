@@ -3,84 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="取材于唐李翱《五木经》的樗蒲网页版，支持同屏双人和三档人机对弈。">
+<meta name="description" content="取材于唐李翱《五木经》的樗蒲网页版，支持 2 至 5 席，真人与电脑可混合对弈。">
 <title>樗蒲 · 宜有阁</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="engine.js"></script>
-<script defer src="game.js"></script>
+<link rel="stylesheet" href="style.css?v=ending-spotlight-contrast">
+<script defer src="engine.js?v=right-hand-bends"></script>
+<script defer src="setup.js?v=named-finish"></script>
+<script defer src="track.js?v=even-weave"></script>
+<script defer src="record.js?v=named-finish"></script>
+<script defer src="game.js?v=winner-palette"></script>
 </head>
 <body>
-<main>
-  <header class="mast">
-    <a class="home" href="../../">宜有阁</a>
-    <p class="kicker">古戏新制 · 五木行马</p>
-    <h1>樗蒲</h1>
-    <p class="lede">掷五木，过双关。先将三匹马全部送入终点的一方获胜。</p>
-  </header>
+<main id="game-page">
+  <header class="mast"><h1>樗蒲</h1></header>
+  <section id="setup-panel" class="setup-panel" aria-label="开局设置">
   <div class="toolbar">
-    <div class="field"><label for="mode">对局模式</label><select id="mode"><option value="ai">人机对弈</option><option value="local">本地热座</option></select></div>
-    <div class="field" id="level-field"><label for="level">电脑难度</label><select id="level"><option value="easy">入门 · 随机择马</option><option value="normal" selected>进阶 · 权衡当前局面</option><option value="hard">高手 · 推算下一掷</option></select></div>
-    <button id="reset" type="button" class="secondary">重新开局</button>
+    <div class="field"><label for="player-count">人数</label><select id="player-count"><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="5">5 人</option></select></div>
+    <div class="field"><label for="capture">击马规则</label><select id="capture"><option value="pass">经过即击落</option><option value="end">停在同处才击落</option></select></div>
+    <div class="setup-actions">
+      <button id="setup-random" type="button" class="secondary" aria-label="随机行棋顺序">随机</button>
+      <button id="setup-start" type="button" class="setup-commit">开局</button>
+    </div>
   </div>
+  <div id="seat-settings" class="seat-settings" aria-label="行棋顺序，从左至右"></div>
+  <p id="seat-feedback" class="sr-only" role="status" aria-live="polite"></p>
+  </section>
   <div class="arena">
     <section class="board-panel" aria-labelledby="track-title">
-      <div class="board-head"><h2 id="track-title">一百二十矢</h2><div id="scores" class="scores"></div></div>
-      <p class="board-key"><span>过关：须掷出王采（特殊掷法）</span><span>落坑：退至第 48 格</span></p>
-      <div class="stable-row" aria-label="双方起点">
-        <div class="stable stable-red" id="stable-red"><div class="stable-head"><strong>朱方</strong><span>起点</span></div><div class="stable-slots" id="start-red"></div></div>
-        <div class="stable stable-green" id="stable-green"><div class="stable-head"><strong>青方</strong><span>起点</span></div><div class="stable-slots" id="start-green"></div></div>
-      </div>
+      <div class="board-head"><h2 id="track-title">一百二十矢</h2></div>
+      <p class="board-key board-symbols"><span><i class="legend-stone" aria-hidden="true"></i>矢</span><span><i class="legend-landing" aria-hidden="true"></i>落子点</span></p>
       <div class="felt-board">
-        <div class="felt-edge"><span>起 · 第一矢</span><span>紫缘绣毡</span></div>
         <div id="board" class="board" role="img" aria-label="棋盘"></div>
-        <div class="felt-edge"><span>终 · 第一百二十矢</span><span>双关一坑</span></div>
       </div>
-      <p id="positions" class="positions"></p>
+      <div id="stables" class="stable-row" aria-label="各方马匹位置"></div>
     </section>
     <section class="turn-panel" aria-labelledby="turn-title">
-      <h2 id="turn-title">朱方先投</h2>
-      <p class="win-rule"><strong>怎么赢</strong>：先让己方三匹马都到达或越过第 120 格的一方获胜。</p>
+      <h2 id="turn-title">投五木</h2>
+      <p class="win-rule"><strong>怎么赢</strong>：先把己方四匹马全部送到终点。</p>
       <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
       <div id="dice" class="dice" aria-hidden="true"></div>
-      <p id="result" class="result">尚未投木</p>
-      <button id="roll" type="button" class="primary">投五木</button>
+      <p id="result" class="result" hidden></p>
+      <button id="roll" type="button" class="primary" hidden>投五木</button>
       <div id="moves" class="moves" aria-label="可走的马"></div>
       <details id="cast-guide" class="cast-guide">
-        <summary><span>怎么玩 · 五木速查</span><small>回合、击马、掷法</small></summary>
+        <summary>怎么玩</summary>
         <div class="cast-content">
           <h2 id="play-guide-title">一回合怎么走</h2>
           <ol class="play-steps">
-            <li><strong>投五木</strong>：掷五枚双面木片，像掷骰子一样。五个面合在一起叫一「采」，它决定走几步。</li>
-            <li><strong>选一匹马走</strong>：「马」就是你的小马棋子。投完后从按钮里选一匹可走的马，棋盘亮圈标出它会到哪。走到第 120 格或更远，就算这匹马到终点。</li>
-            <li><strong>击马与续投</strong>：落到对方马所在的普通落点，就把那里的对方马送回起点，这叫「击马」。击马或投到王采，可以再投一次；否则换对方。杂采或无马可走时，游戏会自动结算。</li>
+            <li><strong>投五木</strong>：五枚木片的黑白组合叫「采」。采数就是这次能走的步数。</li>
+            <li><strong>择马</strong>：每次选一匹马或一叠马。掷得甿采时，遇到关、坑、堑就停；从这些位置出发须用王采。</li>
+            <li><strong>叠马</strong>：过第一关后，走到己方马所在的位置，可以把它带上一起走；也可以不叠。</li>
+            <li><strong>击马与续投</strong>：默认经过敌马就能将它打回起点，可切换为只在落点击马。掷到王采或击马可再投一次；无马可走则换手。</li>
           </ol>
-          <p class="play-obstacles"><strong>关和坑</strong>：第 51、54 格是关，只有王采能到达或越过它们。第 52 格是坑，跨过去没事，正好踩中就退到第 48 格。</p>
           <h2 id="cast-guide-title">五木速查卡</h2>
-          <p class="cast-intro">每组画出一种掷法。玄是黑面，白是白面；带纹的两枚可显示雉（鸟）或犊（小牛）。排列顺序不计。</p>
           <section class="cast-group" aria-labelledby="cast-king">
-            <h2 id="cast-king">王采 <small>特殊掷法，可过关、可再投</small></h2>
+            <h2 id="cast-king">王采</h2>
             <ul id="cast-king-list" class="cast-grid"></ul>
           </section>
           <section class="cast-group" aria-labelledby="cast-common">
-            <h2 id="cast-common">甿采（普通采） <small>按步数走，不能过关</small></h2>
+            <h2 id="cast-common">甿采</h2>
             <ul id="cast-common-list" class="cast-grid"></ul>
           </section>
-          <p id="cast-mixed" class="cast-mixed"><strong>杂采</strong>：没配成上述十种采，就不走马，换对方投。</p>
         </div>
       </details>
-      <div class="log-panel"><h3>对局记录</h3><ol id="log"></ol></div>
+      <div class="log-panel"><h3>对局记录</h3><ol id="log" role="list" aria-label="对局记录"></ol></div>
     </section>
   </div>
-  <section class="notes" aria-label="文献出处">
+  <section class="notes" aria-labelledby="notes-title">
     <details>
-      <summary>文献出处与本页改编</summary>
-      <p>唐代李翱《五木经》记有五木、四王采与六甿采、一百二十矢、两关一坑，以及王采和击马可再投。本文所显示的十种采名与步数取自该文，点数作为步数是本页的实现约定。<a href="https://zh.wikisource.org/wiki/五木經">读《五木经》（《全唐文》卷六三八）</a></p>
-      <p>棋盘美术取意于东汉马融《樗蒲赋》所写的白毡、紫织物与绣边；小马借鉴唐代三彩陶马的浑圆体态、马鞍与流釉。圆形落点、绣线棋路和小陶马都是当代设计，并非出土樗蒲盘或棋子的复原。<a href="https://ctext.org/text.pl?if=gb&amp;node=547620">读《樗蒲赋》</a> · <a href="https://www.metmuseum.org/art/collection/search/42189">看大都会博物馆藏唐三彩马</a></p>
-      <p>网页采用双人各三马、固定关位、踩坑退四格、可自由择马、击马回起点和越线即到。普通格允许同方叠马；终点不击马。原文有「行不择筴马」「不越坑」，本页在择马和过坑方面作了不同处理。</p>
-      <p>投木按五枚各自等概率的黑白面模拟；为区分同色的卢与雉、白与犊，本页在全同色时额外等概率决定两枚纹样是否显现。混色时，前两枚按雉、犊计；未配入原文十采的组合归为杂采（零步）。这些是游戏约定，不代表古代木具形制或投掷概率。</p>
+      <summary id="notes-title" lang="zh-Hant">說明</summary>
+      <div class="notes-body">
+        <p>参考：<a href="https://zh.wikipedia.org/wiki/樗蒲">维基百科《樗蒲》</a></p>
+        <h2 lang="zh-Hant">附錄</h2>
+        <details class="appendix-item">
+          <summary lang="zh-Hant"><span class="appendix-era">東漢</span>馬融（舊題）《樗蒲賦》</summary>
+          <div class="appendix-text" lang="zh-Hant">
+            <p>昔玄通先生遊於京都，道德既備，好此樗蒲。伯陽入戎，以斯消憂。</p>
+            <p>枰則素旃紫罽，出乎西鄰，緣以繢繡，紩以綺文。桮則搖木之幹，出自崑山。矢則藍田之石，卞和所工，含精玉潤，不細不洪。馬則玄犀象牙，是磋是礲。桮為上將，木為君副，齒為號令，馬為翼距，籌為策動，矢法卒數。</p>
+            <p>於是排五木，散九齒，勒良馬，取道里。是以戰無常勝，時有逼逐。臨敵攘圍，事在將帥；見利電發，紛綸滂沸。精誠一叫，十盧九雉，磊落踸踔，並來猥至。先名所射，應聲粉潰。勝貴歡悅，負者沈悴。</p>
+            <p class="appendix-source" lang="zh-CN">《赋珍》卷四（影印）</p>
+          </div>
+        </details>
+        <details class="appendix-item">
+          <summary lang="zh-Hant"><span class="appendix-era">唐</span>李翱撰、元革註《五木經》</summary>
+          <div class="appendix-text" lang="zh-Hant">
+            <div class="annotated-classic">
+              <p>樗蒲，五木，玄白判。<span class="appendix-note">〔樗蒲古戲，其投有五，故自呼為五木。以木為之，因謂之木。今則以牙角，尚節也。判，半也。合其五投，並上玄下白，故曰玄白判。〕</span>厥二作雉。<span class="appendix-note">〔雉，鳥也。取二投，於白上刻為鳥。〕</span>背雉作牛。<span class="appendix-note">〔其刻其鳥二投，背上並刻牛，故曰背也。以雉犢為彩者，謂其悍戾，逢敵必鬭，以求勝也。雖矢馬關，亦皆角遂，防遏之義也。〕</span>王采四：盧、白、雉、牛。<span class="appendix-note">〔王，貴也。〕</span>甿采六：開、塞、塔、禿、撅、𢳚。<span class="appendix-note">〔甿，賤也。其采義未詳。〕</span>全為王，駁為甿。<span class="appendix-note">〔全謂其不雜也。〕</span></p>
+              <p>皆玄曰盧，厥策十六。<span class="appendix-note">〔盧，黑白色也。《書》曰：「玈弓玈矢。」謂所投盡黑也。十六筴者，行馬時便以此數矢而隔之。他筴倣此。〕</span>皆白曰白，厥策八；雉二玄三曰雉，厥策十四；牛二白三曰犢，厥策十。雉一牛一白三曰開，厥策十二；雉一牛一，餘皆玄曰塞，厥策十一。<span class="appendix-note">〔雉如開，如開各一。〕</span>雉白各二玄一曰塔，厥策五；牛玄各二白一曰禿，厥策四；雉二白一玄二曰撅，厥策三；牛二白二玄一曰𢳚，厥策二。</p>
+              <p>矢百有二十，設關二，間矢為三。<span class="appendix-note">〔間，別也。刻木為關，彫飾之。每聚四十矢。〕</span>馬策二十，厥色五。<span class="appendix-note">〔大率戲時不過五人。五色者，各辨其所執也。〕</span>凡擊馬及王采，皆又投。<span class="appendix-note">〔擊馬，謂打敵人子也。打子得雋，王采自專，故皆許重擲。王采累得累擲之，變則止。〕</span>馬出初關，疊行。<span class="appendix-note">〔謂逢可以疊馬，即許疊也。如不要疊，亦得。重馬被打著，尤苦。〕</span>非王采不出關，不越坑。<span class="appendix-note">〔馬出關，亦自專之義也。名為落坑，義在難出，故用王采能出也。〕</span>入坑有謫。<span class="appendix-note">〔其所罰，隨所約，並輸合坐。〕</span>行不擇策馬，一矢為坑。<span class="appendix-note">〔謂矢行致馬落坑也。亦有馬皆不可均融，數奇而入坑者。所賭隨臨時所約。劉毅家無擔石儲，而一擲百萬也。〕</span></p>
+            </div>
+            <p class="appendix-source" lang="zh-CN">正文据《全唐文》卷六三八，注文据明周履靖校本。两本文字有异。</p>
+          </div>
+        </details>
+        <details class="appendix-item">
+          <summary lang="zh-Hant"><span class="appendix-era">北宋</span>王得臣《麈史》引《樗蒲經》</summary>
+          <div class="appendix-text" lang="zh-Hant">
+            <p>凡近關及後一子，謂之塹；近關及前一子，謂之坑。落坑塹，非貴采不出。凡一馬打一馬，如遇退六踏馬，則一馬可踏五馬。</p>
+            <p class="appendix-source" lang="zh-CN">王得臣《麈史》卷下〈博弈〉引</p>
+          </div>
+        </details>
+      </div>
     </details>
   </section>
 </main>
+<section id="ending-preview" class="ending-preview-page" aria-labelledby="ending-preview-title" hidden>
+  <h1 id="ending-preview-title">樗蒲 · 终局预览</h1>
+  <label class="ending-preview-colors">棋色 <select id="preview-color"></select></label>
+  <div class="ending-preview-actions">
+    <button type="button" id="preview-player">看玩家胜局</button>
+    <button type="button" id="preview-computer">看电脑胜局</button>
+  </div>
+  <a href="?">回到樗蒲</a>
+</section>
+<dialog id="ending" class="ending-dialog" aria-labelledby="ending-title">
+  <div class="ending-stage">
+    <div id="ending-sparks" class="ending-sparks" aria-hidden="true"></div>
+    <span id="ending-seal" class="ending-seal" aria-hidden="true"></span>
+    <h2 id="ending-title"></h2>
+    <div id="ending-horses" class="ending-horses" aria-hidden="true"></div>
+  </div>
+  <div class="ending-actions">
+    <button id="ending-view" type="button">查看棋局</button>
+    <button id="ending-restart" type="button" autofocus>再开一局</button>
+  </div>
+</dialog>
 <noscript>请启用 JavaScript 以游玩樗蒲。</noscript>
 </body>
 </html>

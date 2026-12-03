@@ -218,10 +218,11 @@ th,td { border:1px solid var(--line); padding:.25rem .45rem; }
 .result { position:relative; isolation:isolate; min-height:2.1rem; padding:.14rem .36rem; border:1px solid transparent; border-radius:.32rem; }
 .result[data-cast="rolling"] { color:var(--muted); }
 .result.cast-reveal { animation:cast-plain .27s ease-out both; }
-.result:is([data-cast="lu"],[data-cast="zhi"],[data-cast="du"],[data-cast="bai"]) { padding-inline-start:2.05rem; border-color:var(--cast-line); background:var(--cast-paper); color:var(--cast-ink); }
-.result:is([data-cast="lu"],[data-cast="zhi"],[data-cast="du"],[data-cast="bai"])::before { position:absolute; inset-block-start:50%; inset-inline-start:.55rem; display:grid; place-items:center; transform:translateY(-50%); line-height:1; font-size:1rem; }
+.result:is([data-cast="lu"],[data-cast="zhi"],[data-cast="du"],[data-cast="bai"]) { border-color:var(--cast-line); background:var(--cast-paper); color:var(--cast-ink); }
+.result .cast-name:first-child { font-size:1.1em; }
+.result:is([data-cast="zhi"],[data-cast="du"],[data-cast="bai"]) { padding-inline-start:2.05rem; }
+.result:is([data-cast="zhi"],[data-cast="du"],[data-cast="bai"])::before { position:absolute; inset-block-start:50%; inset-inline-start:.55rem; display:grid; place-items:center; transform:translateY(-50%); line-height:1; font-size:1rem; }
 .result[data-cast="lu"] { --cast-line:#a7782a; --cast-paper:#f4deb0; --cast-ink:#5e3b18; }
-.result[data-cast="lu"]::before { content:"盧"; color:#ffedb4; background:#905920; border-radius:.17rem; padding:.13rem; font-family:"Chupu Ming",serif; }
 .result[data-cast="lu"].cast-reveal { animation:cast-seal .7s ease-out both; }
 .result[data-cast="zhi"] { --cast-line:#b36a6a; --cast-paper:#f3d9d3; --cast-ink:#6d3045; }
 .result[data-cast="zhi"]::before { content:""; width:1.1rem; height:.84rem; background:repeating-linear-gradient(119deg,#ad5363 0 2px,#e6a098 2px 3px); border-radius:88% 8% 88% 8%; }

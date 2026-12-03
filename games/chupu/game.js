@@ -1,7 +1,7 @@
 'use strict';
 const C=globalThis.Chupu;
 const $=id=>document.getElementById(id);
-const ui=Object.fromEntries(['mode','level','level-field','reset','scores','board','positions','turn-title','status','dice','result','roll','moves','log'].map(id=>[id,$(id)]));
+const ui=Object.fromEntries(['mode','level','level-field','reset','scores','board','positions','start-red','start-green','stable-red','stable-green','turn-title','status','dice','result','roll','moves','log'].map(id=>[id,$(id)]));
 const side=['朱方','青方'];
 let h, player, cast, last, phase, message, history, timer;
 const cells=[];
@@ -20,6 +20,41 @@ function isComputer(){return player===1&&ui.mode.value==='ai';}
 function schedule(fn,ms){
   clearTimeout(timer);timer=setTimeout(fn,ms);
 }
+// Original carved chess-horse silhouette. Team colors and the numbered seal
+// are applied by CSS; the drawing itself remains the same across the UI.
+const horseSilhouette = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="hoof" d="M6 35h27l2 3H4z"/><path class="mane" d="M10 32c0-6 1-15 7-20l-1-6 5 3 3-5 5 8c5 3 6 10 5 14l-4-3 2 9z"/><path class="horse-body" d="M9 32c1-7 4-12 8-15l-1-7 5 4 2-5 4 7c4 1 6 4 7 7l-5 3-5-2-1 4 4 4z"/><path class="bridle" d="M23 19l5 6M25 23l-6 6m-5 3h17"/><circle class="horse-eye" cx="25.8" cy="18.5" r="1.35"/></svg>';
+function horsePiece(p,i){
+  const piece=document.createElement('span');
+  piece.className='horse-piece '+(p?'green':'red');
+  piece.setAttribute('aria-hidden','true');
+  piece.innerHTML=horseSilhouette;
+  const seal=document.createElement('small');
+  seal.className='horse-seal';
+  seal.textContent=i+1;
+  piece.append(seal);
+  return piece;
+}
+function renderStables(){
+  h.forEach((horses,p)=>{
+    const stable=p?ui['stable-green']:ui['stable-red'];
+    const row=p?ui['start-green']:ui['start-red'];
+    stable.classList.toggle('current-stable',p===player);
+    row.replaceChildren(...horses.map((n,i)=>{
+      const slot=document.createElement('div');
+      slot.className='stable-slot'+(n===0?'':' vacant');
+      const label=side[p]+(i+1)+'号马：'+position(n);
+      slot.title=label;
+      if(n===0){
+        slot.append(horsePiece(p,i));
+        slot.setAttribute('role','img');
+        slot.setAttribute('aria-label',label);
+      } else {
+        slot.setAttribute('aria-hidden','true');
+      }
+      return slot;
+    }));
+  });
+}
 function render(){
   ui['level-field'].hidden=ui.mode.value!=='ai';
   ui['turn-title'].textContent=phase==='won'?name(player)+'获胜':name(player)+'行棋';
@@ -31,12 +66,12 @@ function render(){
     cells[n].el.classList.toggle('target',targets.has(n));
     cells[n].pieces.replaceChildren();
   }
+  renderStables();
   h.forEach((horses,p)=>horses.forEach((n,i)=>{
     if(n===0||n===C.FINISH)return;
-    const token=document.createElement('span');
-    token.className='token'+(p?' green':'');
-    token.textContent=(p?'青':'朱')+(i+1);
-    cells[n].pieces.append(token);
+    const piece=horsePiece(p,i);
+    piece.title=side[p]+(i+1)+'号马';
+    cells[n].pieces.append(piece);
   }));
   const payout=h.map((horses,p)=>side[p]+' '+horses.filter(n=>n===C.FINISH).length+'/3').join(' · ');
   ui.scores.textContent=payout;
@@ -56,7 +91,9 @@ function render(){
   if(!isComputer()) for(const m of active){
     const b=document.createElement('button');
     b.type='button';
-    b.textContent=(m.i+1)+'号马：'+position(m.from)+' 走到 '+position(m.to)+(m.pit?'（落坑）':m.captured.length?'（击马 ×'+m.captured.length+'）':'');
+    const label=document.createElement('span');
+    label.textContent=(m.i+1)+'号马：'+position(m.from)+' 走到 '+position(m.to)+(m.pit?'（落坑）':m.captured.length?'（击马 ×'+m.captured.length+'）':'');
+    b.append(horsePiece(player,m.i),label);
     b.addEventListener('click',()=>move(m,true));
     ui.moves.append(b);
   }

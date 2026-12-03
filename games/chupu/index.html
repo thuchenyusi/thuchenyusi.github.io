@@ -26,6 +26,7 @@
 <script defer src="setup.js?v=named-finish"></script>
 <script defer src="track.js?v=even-weave"></script>
 <script defer src="record.js?v=named-finish"></script>
+<script defer src="history.js"></script>
 <script defer src="game.js?v=phone-overview"></script>
 <script defer src="update.js"></script>
 </head>
@@ -65,7 +66,10 @@
         </div>
       </div>
       <div id="stables" class="stable-row" aria-label="各方马匹位置"></div>
-      <p id="match-recent" class="mobile-ui match-recent"></p>
+      <div id="history-mobile-entry" class="mobile-ui history-mobile-entry">
+        <p id="match-recent" class="match-recent"></p>
+        <button id="history-mobile-open" type="button" class="history-button" aria-haspopup="dialog">查看全部 <span aria-hidden="true">›</span></button>
+      </div>
     </section>
     <section class="turn-panel" aria-labelledby="turn-title">
       <div class="turn-controls">
@@ -100,7 +104,10 @@
           </section>
         </div>
       </details>
-      <div class="log-panel"><h3>对局记录</h3><ol id="log" role="list" aria-label="对局记录"></ol></div>
+      <div class="log-panel">
+        <div class="log-heading"><h3>对局记录</h3><button id="history-open" type="button" class="history-button" aria-haspopup="dialog">查看全部 <span aria-hidden="true">›</span></button></div>
+        <ol id="log" role="list" aria-label="对局记录"></ol>
+      </div>
       </div>
     </section>
   </div>
@@ -150,6 +157,20 @@
   </div>
   <a href="?">回到樗蒲</a>
 </section>
+<dialog id="match-history" aria-labelledby="history-title">
+  <div class="history-screen">
+    <header class="history-bar">
+      <button id="history-close" type="button" class="history-back" autofocus><span aria-hidden="true">‹</span> 返回棋局</button>
+      <h2 id="history-title">对局记录</h2>
+      <button id="history-export" type="button" class="history-button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m4 16 4-4 4 4 3-3 5 5"/><circle cx="16" cy="9" r="1"/></svg>保存长图</button>
+    </header>
+    <div class="history-page-head history-width"><strong>樗蒲</strong><span>本局记录 · 按行棋顺序</span></div>
+    <div id="history-downloads" class="history-downloads history-width" aria-live="polite" hidden></div>
+    <div id="history-scroll" class="history-scroll" tabindex="0" role="region" aria-label="本局行棋记录">
+      <div class="history-width"><div id="history-content"></div><p id="history-end" class="history-end">已到最新记录</p></div>
+    </div>
+  </div>
+</dialog>
 <dialog id="ending" class="ending-dialog" aria-labelledby="ending-title">
   <div class="ending-stage">
     <div id="ending-sparks" class="ending-sparks" aria-hidden="true"></div>

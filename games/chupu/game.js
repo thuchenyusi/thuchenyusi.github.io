@@ -3,12 +3,14 @@ const C=globalThis.Chupu;
 const $=id=>document.getElementById(id);
 const S=globalThis.ChupuSetup;
 const R=globalThis.ChupuRecord;
+const H=globalThis.ChupuHistory;
 const {horseTags,hanNumber,crewLabel}=R;
 const ui=Object.fromEntries(['setup-panel','seat-settings','seat-feedback','setup-random','setup-start','mobile-restart','player-count','capture','board','stables','match-recent','cast-king-list','cast-common-list','turn-title','status','dice','result','roll','moves','log','ending','ending-title','ending-seal','ending-horses','ending-sparks','ending-view','ending-restart','game-page','ending-preview','preview-color','preview-player','preview-computer'].map(id=>[id,$(id)]));
 const seats=S.defaults();
 const stables=[];
 let seatOrder=[], draggedSetupSeat=null;
 let state, player, cast, last, phase, message, history, timer, gallop, selected;
+let turnIndex=0, deferredForHistory=null;
 let hoveredMove=null, focusedMove=null, shownTarget=null;
 let endingExample=null;
 const calm=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -120,14 +122,17 @@ function captureNote(m){
   for(const {p} of m.captured)hits.set(p,(hits.get(p)||0)+1);
   return '击落'+[...hits].map(([p,n])=>sideName(p)+' '+n+' 匹').join('、');
 }
-function log(p,action){
+function log(p,action,castName=null){
   const actor=R.actor(colorName(p),seats[p].role);
-  history.unshift({actor,action});
-  history=history.slice(0,30);
+  history.push({actor,action,castName,color:seats[p].color,turn:turnIndex,round:1+Math.floor(turnIndex/state.h.length)});
 }
 function isComputer(){return player!==null&&seats[player].role==='computer';}
 function schedule(fn,ms){
-  clearTimeout(timer);timer=setTimeout(fn,ms);
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    if($('match-history').open)deferredForHistory=fn;
+    else fn();
+  },ms);
 }
 // Original round-bodied ceramic horse, inspired by Tang sancai glazing and saddles.
 const horseSilhouette='<svg viewBox="0 0 48 44" aria-hidden="true" focusable="false"><ellipse class="hoof-base" cx="24" cy="40" rx="21" ry="3"/><path class="mane" d="M13 22C7 22 5 25 3 32c6 0 9-3 10-6m14-14c-1-4 2-8 7-9l1 4c-5 2-4 6-4 9z"/><path class="horse-body" d="M8 28c0-6 4-10 11-10 4 0 7 1 10 3l1-4c-1-4 0-7 3-10l-1-5 4 2 2-3 2 5c4 1 6 5 6 9 0 3-3 5-7 4l-2 7c-1 4-3 6-5 7l-1 6h-5l-1-5H15l-1 5H9L8 28Z"/><path class="ceramic-saddle" d="M11 22c4-4 12-4 17-1l1 7c-1 2-3 3-5 1-2 3-5 3-7 0-4 2-6-1-7-3Z"/><path class="glaze-light" d="M13 23c5-2 9-2 13-1m9-14c2 0 4 1 5 2M16 32h6"/><path class="bridle" d="m40 9-4 7m-2-2 9 3m-24 5-1 8"/><circle class="horse-eye" cx="39.2" cy="10.9" r="1.42"/><path class="glaze-drip" d="M12 35c1 1 1 3 2 3H10v-3m16 1c2 1 3 2 5 2h-4Z"/></svg>';
@@ -191,7 +196,8 @@ function render(){
   ui['game-page'].dataset.screen=ready?'setup':'play';
   ui['game-page'].dataset.phase=phase;
   ui['game-page'].style.setProperty('--match-seats',state.h.length);
-  const recent=history[0];
+  const recent=history[history.length-1];
+  for(const id of ['history-open','history-mobile-open'])$(id).disabled=!recent;
   paintCastPhrase(ui['match-recent'],recent?recent.actor+'　'+recent.action:'尚无行棋记录',{badge:true});
   ui['turn-title'].dataset.team=ready?'':seats[player].color;
   ui['turn-title'].textContent=ready?'投五木':phase==='won'?winnerTitle(player):name(player)+'行棋';
@@ -236,7 +242,7 @@ function render(){
   else ui.result.textContent=rolling?'五木翻滚中…':'';
   ui.moves.replaceChildren();
   if(!isComputer()&&active.length)renderChoices(active);
-  ui.log.replaceChildren(...history.map(({actor,action})=>{
+  ui.log.replaceChildren(...history.slice(-30).reverse().map(({actor,action})=>{
     const row=document.createElement('li'), who=document.createElement('span'), what=document.createElement('span');
     who.className='log-actor';who.textContent=actor;
     what.className='log-action';paintCastPhrase(what,action,{badge:true});
@@ -320,7 +326,7 @@ function start(order=null){
   state.order=seatOrder.slice();
   player=order===null?null:seatOrder[0];
   buildStables(count);
-  cast=null;last=null;phase=order===null?'ready':'roll';history=[];selected=null;
+  cast=null;last=null;phase=order===null?'ready':'roll';history=[];selected=null;turnIndex=0;deferredForHistory=null;
   message=order===null?'':name(player)+'先投。';
   syncSetupOrder();
   render();
@@ -451,7 +457,7 @@ function updateSetup(){
 }
 function next(again, note, focus=false){
   cast=null;selected=null;
-  if(!again)player=C.nextPlayer(state,player);
+  if(!again){player=C.nextPlayer(state,player);turnIndex++;}
   phase='roll';
   message=note+'。'+name(player)+(again?'再投。':'投木。');
   render();
@@ -473,7 +479,7 @@ function reveal(pending){
   cast=pending;last=cast;
   const who=name(player);
   const call=who+'掷出'+cast.name+'（'+cast.steps+'步）';
-  log(player,R.cast(cast.name,cast.steps));
+  log(player,R.cast(cast.name,cast.steps),cast.name);
   const active=legal();
   phase='reveal';
   message=call+(cast.king?'，王采。':'。');
@@ -672,6 +678,17 @@ function markCurrentCast(){
     else row.removeAttribute('aria-current');
   }
 }
+H.mount({
+  records:()=>history,
+  paintAction:(el,action)=>paintCastPhrase(el,action,{badge:true}),
+  castStyle:name=>accents[name]?.key||'common',
+  hanNumber,
+  onClose:()=>{
+    const resume=deferredForHistory;
+    deferredForHistory=null;
+    if(resume)schedule(resume,0);
+  }
+});
 buildCastGuide();
 buildSetup();
 start();

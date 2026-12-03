@@ -621,3 +621,14 @@ th,td { border:1px solid var(--line); padding:.25rem .45rem; }
   #game-page[data-screen="play"] .stable { grid-template-columns:1.85rem minmax(0,1fr); gap:.08rem; }
   #game-page[data-screen="play"] .stable-slot { font-size:.66rem; }
 }
+
+.release-prompt[hidden] { display:none; }
+.release-prompt {
+  position:fixed; z-index:15; inset-block-start:max(.55rem,env(safe-area-inset-top)); inset-inline-end:.65rem;
+  width:max-content; max-width:calc(100% - 1.3rem); display:flex; flex-wrap:wrap;
+  align-items:center; justify-content:flex-end; gap:.42rem; padding:.43rem;
+  border:1px solid var(--line); border-radius:.62rem; background:var(--card); box-shadow:0 .22rem .9rem #4a311d38;
+}
+.release-prompt p { flex:1 1 9.5rem; padding-inline:.15rem; font-size:.9rem; }
+.release-prompt button { min-height:2.75rem; margin:0; padding:.3rem .58rem; font-weight:650; }
+.release-apply { background:var(--green); color:#fff9ed; border-color:var(--green); }

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="chupu-release" content="dev">
 <meta name="description" content="取材于唐李翱《五木经》的樗蒲网页版，支持 2 至 5 席，真人与电脑可混合对弈。">
 <title>樗蒲 · 宜有阁</title>
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -26,8 +27,14 @@
 <script defer src="track.js?v=even-weave"></script>
 <script defer src="record.js?v=named-finish"></script>
 <script defer src="game.js?v=phone-overview"></script>
+<script defer src="update.js"></script>
 </head>
 <body>
+<aside id="release-prompt" class="release-prompt" aria-label="樗蒲更新" hidden>
+  <p role="status" id="release-message"></p>
+  <button type="button" class="secondary" id="release-later">稍后</button>
+  <button type="button" class="release-apply" id="release-apply">更新</button>
+</aside>
 <main id="game-page" data-screen="setup" data-phase="ready">
   <header class="mast">
     <h1>樗蒲</h1>

@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const S=globalThis.ChupuSetup;
 const R=globalThis.ChupuRecord;
 const {horseTags,hanNumber,crewLabel}=R;
-const ui=Object.fromEntries(['setup-panel','seat-settings','seat-feedback','setup-random','setup-start','player-count','capture','board','stables','cast-king-list','cast-common-list','turn-title','status','dice','result','roll','moves','log','ending','ending-title','ending-seal','ending-horses','ending-sparks','ending-view','ending-restart','game-page','ending-preview','preview-color','preview-player','preview-computer'].map(id=>[id,$(id)]));
+const ui=Object.fromEntries(['setup-panel','seat-settings','seat-feedback','setup-random','setup-start','mobile-restart','player-count','capture','board','stables','match-recent','cast-king-list','cast-common-list','turn-title','status','dice','result','roll','moves','log','ending','ending-title','ending-seal','ending-horses','ending-sparks','ending-view','ending-restart','game-page','ending-preview','preview-color','preview-player','preview-computer'].map(id=>[id,$(id)]));
 const seats=S.defaults();
 const stables=[];
 let seatOrder=[], draggedSetupSeat=null;
@@ -142,11 +142,13 @@ function buildStables(count){
 function renderStables(){
   state.h.forEach((horses,p)=>{
     const {stable,row}=stables[p];
+    stable.querySelector('.stable-key').dataset.operator=seats[p].role==='computer'?'机':'人';
     stable.classList.toggle('current-stable',phase!=='ready'&&p===player);
     row.replaceChildren(...horses.map((n,i)=>{
       const slot=document.createElement('div'), label=sideName(p)+'马'+horseTags[i]+'：'+position(n);
       slot.className='stable-slot'+(n===0?'':' vacant')+(n===C.FINISH?' arrived':'');
       slot.title=label;
+      slot.dataset.summary=horseTags[i]+' '+(n===0?'起':n===C.FINISH?'终':n);
       slot.setAttribute('role','img');slot.setAttribute('aria-label',label);
       if(n===0)slot.append(horsePiece(p,i));
       else{
@@ -168,6 +170,12 @@ function paintMovePreview(){
 }
 function render(){
   const ready=phase==='ready';
+  ui['game-page'].dataset.screen=ready?'setup':'play';
+  ui['game-page'].dataset.phase=phase;
+  ui['game-page'].style.setProperty('--match-seats',state.h.length);
+  const recent=history[0];
+  ui['match-recent'].textContent=recent?recent.actor+'　'+recent.action:'尚无行棋记录';
+  ui['turn-title'].dataset.team=ready?'':seats[player].color;
   ui['turn-title'].textContent=ready?'投五木':phase==='won'?winnerTitle(player):name(player)+'行棋';
   ui.status.textContent=message;
   ui.status.hidden=ready||phase==='won';
@@ -217,11 +225,20 @@ function render(){
   }));
 }
 function renderChoices(active){
-  const btn=(str,action,plan,showHorse=false)=>{
+  const btn=(str,action,plan,showHorse=false,compact=null)=>{
     const b=document.createElement('button');
     b.type='button';
     if(showHorse)b.append(horsePiece(player,plan.i,plan.crew.length));
     const label=document.createElement('span');label.textContent=str;b.append(label);
+    if(compact){
+      const phoneLabel=document.createElement('span');
+      label.className='full-move-label';
+      phoneLabel.className='mobile-ui compact-move-label';
+      phoneLabel.textContent=compact;
+      phoneLabel.setAttribute('aria-hidden','true');
+      b.setAttribute('aria-label',str);
+      b.append(phoneLabel);
+    }
     if(plan){
       b.dataset.destination=plan.to;
       b.addEventListener('pointerenter',e=>{
@@ -263,7 +280,7 @@ function renderChoices(active){
     btn(crewLabel(m.crew)+'：'+position(m.from)+' → '+position(m.to)+(note?'（'+note+'）':''),()=>{
       if(!hasChoice){move(m,true);return;}
       selected=m.i;render();ui.moves.querySelector('button')?.focus({preventScroll:true});
-    },m,true);
+    },m,true,(m.crew.length>1?m.crew.map(i=>horseTags[i]).join(''):'马'+horseTags[m.i])+' · '+(m.to===C.FINISH?'终点':m.to+'矢后')+(hasChoice?' · 叠':m.captured.length?' · 击':''));
   }
 }
 function clearGallop(){
@@ -274,6 +291,7 @@ function clearGallop(){
   gallop=null;
 }
 function start(order=null){
+  const previousPhase=phase;
   clearTimeout(timer);
   clearGallop();
   if(ui.ending.open)ui.ending.close();
@@ -287,6 +305,11 @@ function start(order=null){
   message=order===null?'':name(player)+'先投。';
   syncSetupOrder();
   render();
+  if(previousPhase&&(previousPhase==='ready')!==(phase==='ready')&&matchMedia('(max-width:760px), (max-width:1050px) and (max-height:540px) and (orientation:landscape)').matches){
+    window.scrollTo(0,0);
+    if(phase==='ready')ui['setup-start'].focus({preventScroll:true});
+    else if(isComputer())ui['turn-title'].focus({preventScroll:true});
+  }
   if(isComputer())schedule(toss,calm()?240:520);
 }
 function makeSelect(id,kind,options){
@@ -553,8 +576,13 @@ ui.ending.addEventListener('close',()=>{
     const trigger=endingExample.exampleRole==='human'?'preview-player':'preview-computer';
     endingExample=null;
     ui[trigger].focus({preventScroll:true});
-  }else if(phase==='ready'||phase==='won')ui['setup-start'].focus({preventScroll:true});
+  }else if(phase==='ready')ui['setup-start'].focus({preventScroll:true});
+  else if(phase==='won'){
+    const target=ui['mobile-restart'].getClientRects().length?'mobile-restart':'setup-start';
+    ui[target].focus({preventScroll:true});
+  }
 });
+ui['mobile-restart'].addEventListener('click',()=>{if(phase!=='ready')start();});
 ui['setup-start'].addEventListener('click',e=>{
   if(e.detail>1)return; // Do not restart and immediately start on a double-click.
   if(phase!=='ready'){

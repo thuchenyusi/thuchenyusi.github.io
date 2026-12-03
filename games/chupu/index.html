@@ -22,25 +22,10 @@
     <div class="field" id="level-field"><label for="level">电脑难度</label><select id="level"><option value="easy">入门 · 随机择马</option><option value="normal" selected>进阶 · 权衡当前局面</option><option value="hard">高手 · 推算下一掷</option></select></div>
     <button id="reset" type="button" class="secondary">重新开局</button>
   </div>
-  <details id="cast-guide" class="cast-guide">
-    <summary><span>五木速查卡</span><small>看木面、认采名、查步数</small></summary>
-    <div class="cast-content">
-      <p class="cast-intro">每组画出一种掷法。玄是黑面，白是白面；有纹的两枚木子会显示雉或犊。木子的排列顺序不计。</p>
-      <section class="cast-group" aria-labelledby="cast-king">
-        <h2 id="cast-king">王采 <small>可以过关，走完还能再投</small></h2>
-        <ul id="cast-king-list" class="cast-grid"></ul>
-      </section>
-      <section class="cast-group" aria-labelledby="cast-common">
-        <h2 id="cast-common">甿采 <small>按步数走，不能过关</small></h2>
-        <ul id="cast-common-list" class="cast-grid"></ul>
-      </section>
-      <p id="cast-mixed" class="cast-mixed"><strong>杂采</strong>：没配成上述十种采，就不走马，换对方投。</p>
-    </div>
-  </details>
   <div class="arena">
     <section class="board-panel" aria-labelledby="track-title">
       <div class="board-head"><h2 id="track-title">一百二十矢</h2><div id="scores" class="scores"></div></div>
-      <p class="board-key"><span>关：王采方可过</span><span>坑：踩中退至第 48 格</span></p>
+      <p class="board-key"><span>过关：须掷出王采（特殊掷法）</span><span>落坑：退至第 48 格</span></p>
       <div class="stable-row" aria-label="双方起点">
         <div class="stable stable-red" id="stable-red"><div class="stable-head"><strong>朱方</strong><span>起点</span></div><div class="stable-slots" id="start-red"></div></div>
         <div class="stable stable-green" id="stable-green"><div class="stable-head"><strong>青方</strong><span>起点</span></div><div class="stable-slots" id="start-green"></div></div>
@@ -60,22 +45,35 @@
       <p id="result" class="result">尚未投木</p>
       <button id="roll" type="button" class="primary">投五木</button>
       <div id="moves" class="moves" aria-label="可走的马"></div>
+      <details id="cast-guide" class="cast-guide">
+        <summary><span>怎么玩 · 五木速查</span><small>回合、击马、掷法</small></summary>
+        <div class="cast-content">
+          <h2 id="play-guide-title">一回合怎么走</h2>
+          <ol class="play-steps">
+            <li><strong>投五木</strong>：掷五枚双面木片，像掷骰子一样。五个面合在一起叫一「采」，它决定走几步。</li>
+            <li><strong>选一匹马走</strong>：「马」就是你的小马棋子。投完后从按钮里选一匹可走的马，棋盘亮圈标出它会到哪。走到第 120 格或更远，就算这匹马到终点。</li>
+            <li><strong>击马与续投</strong>：落到对方马所在的普通落点，就把那里的对方马送回起点，这叫「击马」。击马或投到王采，可以再投一次；否则换对方。杂采或无马可走时，游戏会自动结算。</li>
+          </ol>
+          <p class="play-obstacles"><strong>关和坑</strong>：第 51、54 格是关，只有王采能到达或越过它们。第 52 格是坑，跨过去没事，正好踩中就退到第 48 格。</p>
+          <h2 id="cast-guide-title">五木速查卡</h2>
+          <p class="cast-intro">每组画出一种掷法。玄是黑面，白是白面；带纹的两枚可显示雉（鸟）或犊（小牛）。排列顺序不计。</p>
+          <section class="cast-group" aria-labelledby="cast-king">
+            <h2 id="cast-king">王采 <small>特殊掷法，可过关、可再投</small></h2>
+            <ul id="cast-king-list" class="cast-grid"></ul>
+          </section>
+          <section class="cast-group" aria-labelledby="cast-common">
+            <h2 id="cast-common">甿采（普通采） <small>按步数走，不能过关</small></h2>
+            <ul id="cast-common-list" class="cast-grid"></ul>
+          </section>
+          <p id="cast-mixed" class="cast-mixed"><strong>杂采</strong>：没配成上述十种采，就不走马，换对方投。</p>
+        </div>
+      </details>
       <div class="log-panel"><h3>对局记录</h3><ol id="log"></ol></div>
     </section>
   </div>
-  <section class="notes" aria-label="玩法和出处">
+  <section class="notes" aria-label="文献出处">
     <details>
-      <summary>怎么玩</summary>
-      <ol>
-        <li>每方三匹马，同屏双人轮流操作。先投五木，再从按钮中选一匹可走的马；棋盘会圈出可到的位置。</li>
-        <li>过第 51、54 格的关需要王采。可跨过坑格；正好落在第 52 格会退到第 48 格。</li>
-        <li>落在对手所在的一般格，会把该格的对手马送回起点。击马或投出王采可以再投一次。</li>
-        <li>杂采或无马可走时自动结算。到达或走过第 120 格即入终点，先送完三匹马获胜。</li>
-      </ol>
-      <p>电脑与玩家用同一投木规则。入门随机选合法走法；进阶考虑过关、进度和击马；高手还按投木概率估计下一次行动。</p>
-    </details>
-    <details>
-      <summary>《五木经》与本页改编</summary>
+      <summary>文献出处与本页改编</summary>
       <p>唐代李翱《五木经》记有五木、四王采与六甿采、一百二十矢、两关一坑，以及王采和击马可再投。本文所显示的十种采名与步数取自该文，点数作为步数是本页的实现约定。<a href="https://zh.wikisource.org/wiki/五木經">读《五木经》（《全唐文》卷六三八）</a></p>
       <p>棋盘美术取意于东汉马融《樗蒲赋》所写的白毡、紫织物与绣边；小马借鉴唐代三彩陶马的浑圆体态、马鞍与流釉。圆形落点、绣线棋路和小陶马都是当代设计，并非出土樗蒲盘或棋子的复原。<a href="https://ctext.org/text.pl?if=gb&amp;node=547620">读《樗蒲赋》</a> · <a href="https://www.metmuseum.org/art/collection/search/42189">看大都会博物馆藏唐三彩马</a></p>
       <p>网页采用双人各三马、固定关位、踩坑退四格、可自由择马、击马回起点和越线即到。普通格允许同方叠马；终点不击马。原文有「行不择筴马」「不越坑」，本页在择马和过坑方面作了不同处理。</p>

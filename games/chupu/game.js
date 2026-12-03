@@ -3,7 +3,15 @@ const C=globalThis.Chupu;
 const $=id=>document.getElementById(id);
 const ui=Object.fromEntries(['mode','level','level-field','reset','scores','board','positions','start-red','start-green','stable-red','stable-green','cast-king-list','cast-common-list','cast-mixed','turn-title','status','dice','result','roll','moves','log'].map(id=>[id,$(id)]));
 const side=['朱方','青方'];
-let h, player, cast, last, phase, message, history, timer;
+let h, player, cast, last, phase, message, history, timer, gallop;
+const calm=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const accents={
+  '卢':{key:'lu',pace:730},
+  '雉':{key:'zhi',pace:660},
+  '犊':{key:'du',pace:570},
+  '白':{key:'bai',pace:520},
+};
+const castLabel=x=>x==='𢳚'?'捣':x;
 const cells=[];
 const columns=12, rows=10;
 const svgNS='http://www.w3.org/2000/svg';
@@ -66,6 +74,7 @@ function horsePiece(p,i){
   const piece=document.createElement('span');
   piece.className='horse-piece '+(p?'green':'red');
   piece.setAttribute('aria-hidden','true');
+  piece.dataset.horse=p+'-'+i;
   piece.innerHTML=horseSilhouette;
   const seal=document.createElement('small');
   seal.className='horse-seal';
@@ -103,7 +112,7 @@ function render(){
   const targets=new Set(active.map(m=>m.raw));
   for(let n=1;n<=C.FINISH;n++){
     cells[n].el.classList.toggle('target',targets.has(n));
-    cells[n].el.classList.remove('occupied');
+    cells[n].el.classList.remove('occupied','landed','landed-hit','landed-pit');
     cells[n].pieces.replaceChildren();
   }
   renderStables();
@@ -119,9 +128,13 @@ function render(){
   const positions=h.map((horses,p)=>side[p]+'：'+horses.map((n,i)=>(i+1)+'号 '+position(n)).join('、')).join('　');
   ui.positions.textContent=positions;
   ui.board.setAttribute('aria-label','绣毡棋路，一百二十个蛇形落点。'+positions);
-  ui.dice.replaceChildren(...woodFaces(last).map(makeWood));
+  const rolling=phase==='rolling';
+  ui.dice.classList.toggle('rolling',rolling);
+  ui.dice.replaceChildren(...woodFaces(rolling?null:last).map(makeWood));
   markCurrentCast();
-  ui.result.textContent=last?last.name+' · '+last.steps+' 步'+(last.king?' · 王采':''):'尚未投木';
+  ui.result.dataset.cast=rolling?'rolling':(accents[last?.name]?.key||'plain');
+  ui.result.classList.toggle('cast-reveal',phase==='reveal');
+  ui.result.textContent=rolling?'五木翻滚中…':last?castLabel(last.name)+' · '+last.steps+' 步'+(last.king?' · 王采':''):'尚未投木';
   ui.moves.replaceChildren();
   if(!isComputer()) for(const m of active){
     const b=document.createElement('button');
@@ -136,8 +149,16 @@ function render(){
     const el=document.createElement('li');el.textContent=line;return el;
   }));
 }
+function clearGallop(){
+  if(!gallop)return;
+  gallop.animation.cancel();
+  gallop.ghost.remove();
+  gallop.source?.classList.remove('horse-in-transit');
+  gallop=null;
+}
 function start(){
   clearTimeout(timer);
+  clearGallop();
   h=[[0,0,0],[0,0,0]];player=0;cast=null;last=null;phase='roll';history=[];
   message='朱方先投。';render();
 }
@@ -147,47 +168,103 @@ function next(again, note, focus=false){
   phase='roll';
   message=note+'。'+name(player)+(again?'再投。':'投木。');
   render();
-  if(isComputer())schedule(toss,650);
-  else if(focus)ui.roll.focus();
+  if(isComputer())schedule(toss,calm()?240:520);
+  else if(focus)ui.roll.focus({preventScroll:true});
 }
 function toss(){
   if(phase!=='roll')return;
-  cast=C.roll();last=cast;
+  // Sample once. The animation never draws or changes the actual cast.
+  const pending=C.roll();
+  phase='rolling';last=null;
+  message=name(player)+'投出了五枚木子。';
+  render();
+  if(calm())reveal(pending);
+  else schedule(()=>reveal(pending),660);
+}
+function reveal(pending){
+  if(phase!=='rolling')return;
+  cast=pending;last=cast;
   const who=name(player);
-  const call=who+'掷出'+cast.name+'（'+cast.steps+'步）';
+  const call=who+'掷出'+castLabel(cast.name)+'（'+cast.steps+'步）';
   log(call);
   const active=C.legal(h,player,cast);
-  if(!active.length){
-    next(cast.king,call+'，'+(cast.steps?'无马可走':'杂采不走'),!isComputer());
-    return;
-  }
-  phase='move';message=call+'。'+(isComputer()?'正在择马。':'请选择一匹马。');
+  phase='reveal';
+  message=call+(cast.king?'，王采。':'。');
   render();
-  if(isComputer())schedule(()=>move(C.choose(h,player,cast,ui.level.value)),560);
-  else ui.moves.firstElementChild?.focus();
+  function ready(){
+    if(!active.length){
+      next(cast.king,call+'，'+(cast.steps?'无马可走':'杂采不走'),!isComputer());
+      return;
+    }
+    phase='move';message=call+'。'+(isComputer()?'正在择马。':'请选择一匹马。');
+    render();
+    if(isComputer())schedule(()=>move(C.choose(h,player,cast,ui.level.value)),calm()?260:470);
+    else ui.moves.firstElementChild?.focus({preventScroll:true});
+  }
+  const pause=calm()?(active.length?0:240):Math.max(accents[cast.name]?.pace||260,active.length?0:420);
+  if(pause)schedule(ready,pause);
+  else ready();
+}
+function walk(m){
+  if(calm()||typeof ui.board.animate!=='function')return 0;
+  const from=m.from?cells[m.from].pieces:ui[player?'start-green':'start-red'];
+  const source=from.querySelector('[data-horse="'+player+'-'+m.i+'"]');
+  if(!source)return 0;
+  const boardBox=ui.board.getBoundingClientRect();
+  const loc=node=>{
+    const box=node.getBoundingClientRect();
+    return [box.left+box.width/2-boardBox.left,box.top+box.height/2-boardBox.top];
+  };
+  const path=[loc(source)];
+  for(let i=m.from+1;i<=m.raw;i++)path.push(loc(cells[i].el.querySelector('.waypoint')));
+  if(m.pit)for(let i=m.raw-1;i>=m.to;i--)path.push(loc(cells[i].el.querySelector('.waypoint')));
+  const frame=([x,y])=>({transform:'translate('+x+'px,'+y+'px)'});
+  const keyframes=[frame(path[0])];
+  for(let i=1;i<path.length;i++){
+    const [x,y]=path[i], [px,py]=path[i-1];
+    const turn=(i>1||m.from>0)&&Math.abs(x-px)<1&&Math.abs(y-py)>2;
+    const elbow=turn?(x<boardBox.width/2?-1:1)*boardBox.width/columns*.37:0;
+    keyframes.push(frame([(x+px)/2+elbow,(y+py)/2-(i===path.length-1&&m.pit?10:4)]),frame([x,y]));
+  }
+  const ghost=horsePiece(player,m.i);
+  ghost.classList.add('horse-running');
+  ui.board.append(ghost);
+  source.classList.add('horse-in-transit');
+  const duration=Math.min(1020,340+44*(path.length-1));
+  const animation=ghost.animate(keyframes,{duration,easing:'linear',fill:'forwards'});
+  gallop={ghost,animation,source};
+  return duration;
 }
 function move(m,focus=false){
   if(phase!=='move'||!m)return;
   const who=name(player);
-  h=C.apply(h,player,m);
-  const note=who+(m.i+1)+'号马到'+position(m.to)+(m.pit?'（落坑退回）':m.captured.length?'，击马 '+m.captured.length+' 匹':'');
-  log(note);
-  if(C.won(h,player)){
-    phase='won';message=who+'将三匹马全部送入终点。';render();
-    if(focus)ui.reset.focus();
-    return;
+  phase='walking';message=who+'的'+(m.i+1)+'号马'+(m.pit?'走向坑格。':'走向'+position(m.to)+'。');
+  log(who+'选择'+(m.i+1)+'号马');
+  render();
+  const duration=walk(m);
+  function settle(){
+    clearGallop();
+    h=C.apply(h,player,m);
+    const note=who+(m.i+1)+'号马到'+position(m.to)+(m.pit?'（落坑退回）':m.captured.length?'，击马 '+m.captured.length+' 匹':'');
+    log(note);
+    if(C.won(h,player)){
+      phase='won';message=who+'将三匹马全部送入终点。';render();
+      if(focus)ui.reset.focus({preventScroll:true});
+    }else next(cast.king||m.captured.length>0,note,focus);
+    cells[m.to].el.classList.add(m.pit?'landed-pit':m.captured.length?'landed-hit':'landed');
   }
-  next(cast.king||m.captured.length>0,note,focus);
+  if(duration)schedule(settle,duration);
+  else settle();
 }
 ui.roll.addEventListener('click',()=>{if(!isComputer())toss();});
 function resetIfConfirmed(){
-  if(history.length && phase!=='won' && !window.confirm('结束当前对局并重新开局？'))return;
+  if((history.length||phase!=='roll') && phase!=='won' && !window.confirm('结束当前对局并重新开局？'))return;
   start();
 }
 ui.reset.addEventListener('click',resetIfConfirmed);
 let previousMode=ui.mode.value;
 ui.mode.addEventListener('change',()=>{
-  if(history.length && phase!=='won' && !window.confirm('切换模式会结束当前对局，继续吗？')){
+  if((history.length||phase!=='roll') && phase!=='won' && !window.confirm('切换模式会结束当前对局，继续吗？')){
     ui.mode.value=previousMode;return;
   }
   previousMode=ui.mode.value;start();
@@ -216,7 +293,8 @@ function buildCastGuide(){
     const row=document.createElement('li');
     row.className='cast-card';
     const title=document.createElement('strong');
-    title.textContent=sample.name==='𢳚'?'𢳚（捣）':sample.name;
+    title.textContent=castLabel(sample.name);
+    if(sample.name==='𢳚')title.title='《五木经》传本作𢳚';
     const count=document.createElement('span');
     count.className='cast-count';
     count.textContent=sample.steps+' 步';

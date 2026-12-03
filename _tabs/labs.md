@@ -4,6 +4,10 @@ icon: fas fa-flask
 order: 6
 ---
 
+## 网页游戏
+
+- [樗蒲]({{ '/games/chupu/' | relative_url }})：投五木、过双关，支持 2 至 5 人同屏对弈，可混合真人与三档电脑对手。
+
 ## C/C++
 
 - [cppreference](https://zh.cppreference.com/)

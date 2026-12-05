@@ -151,3 +151,18 @@ test('3-, 4- and 5-seat games reach victory under both capture modes',()=>{
     assert.ok(C.won(s,p), JSON.stringify({count,mode}));
   }
 });
+
+test('expert holds its reserves on small throws when crossing paths can capture',()=>{
+  const s=state([0,20,0,0],[0,0,0,0]);
+  const cast=common(2);
+  assert.equal(C.choose(s,0,cast,'hard','pass').from,20);
+});
+
+test('expert takes immediate winning moves in both capture modes for every player count',()=>{
+  for(let n=2;n<=5;n++) for(const mode of ['pass','end']){
+    const s=C.initial(n), p=n-1;
+    s.h[p]=[117,120,120,120];
+    const m=C.choose(s,p,common(3),'hard',mode);
+    assert.ok(C.won(C.apply(s,p,m),p));
+  }
+});

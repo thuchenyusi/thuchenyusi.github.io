@@ -77,35 +77,81 @@
   }
   const won=(state,p)=>state.h[p].every(n=>n===FINISH);
   const bonus=(cast,move)=>Boolean(cast.king || move?.captured.length);
-  function evaluate(state,p){
-    if(won(state,p))return 20000;
-    if(state.h.some((_,i)=>i!==p&&won(state,i)))return -20000;
-    const score=k=>state.h[k].reduce((total,n,i)=>total+n+(n>40?7:0)+(n>80?10:0)
-      +(n===FINISH?35:0)-(hazardAt(n)?12:0)+(state.groups[k][i]!==i?3:0),0);
-    return score(p)-Math.max(...state.h.flatMap((_,i)=>i===p?[]:[score(i)]));
+  function raceScore(horses,groups,reserve=0,stack=0){
+    return horses.reduce((total,n,i)=>total+n+(n===0?reserve:0)+(n>40?7:0)+(n>80?10:0)
+      +(n===FINISH?35:0)-(hazardAt(n)?12:0)+(groups[i]!==i?3+stack*distance[n]:0),0);
   }
-  function forecast(state,mover,p,capture){
-    const base=evaluate(state,p);
-    return [...odds.values()].reduce((sum,{r,n})=>{
-      const choices=legal(state,mover,r,capture).map(m=>apply(state,mover,m));
-      if(!choices.length)return sum+base*n/32;
-      // Predict the next seat playing for itself, not as a teammate of every other opponent.
-      const best=choices.reduce((top,option)=>evaluate(option,mover)>evaluate(top,mover)?option:top);
-      return sum+evaluate(best,p)*n/32;
-    },0);
+  // Collapse the 32 throws into their exact frequencies and precompute each
+  // legal endpoint. This uses the same stops and hazards as legal().
+  const casts=[...odds.values()].map(({r,n})=>{
+    const to=Array.from({length:FINISH+1},(_,from)=>{
+      if(from===FINISH||(!r.king&&hazardAt(from)))return from;
+      const target=Math.min(FINISH,from+r.steps);
+      for(let i=from+1;i<target;i++)if(!r.king&&hazardAt(i))return i;
+      return target;
+    });
+    return {weight:n/32,to};
+  });
+  const distance=Array(FINISH+1).fill(0);
+  for(let from=FINISH-1;from>=0;from--){
+    let time=1, stuck=0;
+    for(const c of casts){
+      const to=c.to[from];
+      if(to===from)stuck+=c.weight;
+      else time+=c.weight*distance[to];
+    }
+    distance[from]=time/(1-stuck);
+  }
+  function danger(horses,opponents,capture){
+    let loss=0;
+    const own=horses.filter(n=>n>0&&n<FINISH);
+    for(const {to,weight} of casts){
+      let worst=0;
+      for(const opponent of opponents){
+        for(const from of opponent){
+          const end=to[from];
+          if(end===from)continue;
+          let hit=0;
+          for(const n of own){
+            if(n>from&&(capture==='end'?n===end:n<=end))hit+=5+n;
+          }
+          worst=Math.max(worst,hit);
+        }
+      }
+      loss+=worst*weight;
+    }
+    return loss;
+  }
+
+  function scorePosition(state,p,again,expert,capture){
+    if(won(state,p))return 20000;
+    const own=state.h[p], opponents=[];
+    let leader=-Infinity;
+    // Passing hits make an unlaunched horse a useful counterattack. Exact
+    // landing hits make convoys safer, so value the throws saved by grouping.
+    const exact=expert&&capture==='end';
+    const reserve=expert&&!exact?20:0, stack=exact?10:0;
+    for(let i=0;i<state.h.length;i++){
+      if(i===p)continue;
+      opponents.push(state.h[i]);
+      leader=Math.max(leader,raceScore(state.h[i],state.groups[i],reserve,stack));
+    }
+    const race=raceScore(own,state.groups[p],reserve,stack)-(expert?(exact?.5:.4):1)*leader;
+    const exposed=exact?danger(own,opponents,capture):0;
+    return race+(again?5:0)-(again?.033:.15)*exposed;
   }
   function choose(state,p,cast,difficulty,capture='pass',random=Math.random){
     const moves=legal(state,p,cast,capture);
     if(!moves.length)return null;
     if(difficulty==='easy')return moves[Math.floor(random()*moves.length)];
-    function score(m){
-      const next=apply(state,p,m), base=evaluate(next,p);
-      if(won(next,p))return base;
-      const again=bonus(cast,m);
-      if(difficulty==='normal')return base+(again?5:0);
-      return base*.25+.75*forecast(next,again?p:nextPlayer(state,p),p,capture);
+    let best=moves[0],top=-Infinity;
+    for(const m of moves){
+      const next=apply(state,p,m);
+      if(won(next,p))return m;
+      const score=scorePosition(next,p,bonus(cast,m),difficulty==='hard',capture);
+      if(score>top){top=score;best=m;}
     }
-    return moves.map(m=>[m,score(m)]).sort((a,b)=>b[1]-a[1])[0][0];
+    return best;
   }
   const api={FINISH,HORSES,MAX_PLAYERS,GATES,hazardAt,draw,odds,roll,initial,nextPlayer,randomPlayer,members,legal,apply,won,bonus,choose};
   if(typeof module==='object')module.exports=api;

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>塞尼特棋 · 三十格之旅</title><meta name="description" content="参考古埃及塔伊棋盒与 Kendall 复原规则的塞尼特棋。"><meta name="theme-color" content="#181411"><link rel="stylesheet" href="style.css?v=mobile14"><link rel="canonical" href="https://blog.yurich.me/games/senet/">
+<link rel="icon" href="senet-icon.svg" type="image/svg+xml">
+<link rel="icon" href="senet-icon-32.png" type="image/png" sizes="32x32">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="宜有阁">
+<meta property="og:title" content="塞尼特棋 · 三十格之旅">
+<meta property="og:description" content="投四根棒，走过古埃及的三十格。人机对弈或双人同屏。">
+<meta property="og:url" content="https://blog.yurich.me/games/senet/">
+<meta property="og:image" content="https://blog.yurich.me/games/senet/senet-share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="宜有阁塞尼特棋，蓝釉色三十格棋盘上摆有锥形棋子和轴形棋子。">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body><main class="shell" data-piece-theme="blue">
+<header class="heading"><h1>塞尼特<span>棋</span></h1><p class="subtitle"><span lang="en">SENET</span><i></i> 三十格之旅</p></header>
+<div class="layout"><section class="board-panel" aria-labelledby="board-title" data-board-style="blue">
+<div class="board-toolbar"><div class="board-switch" role="group" aria-label="棋盘款式"><button type="button" data-style-choice="blue" aria-pressed="true">蓝釉棋盘</button><button type="button" data-style-choice="wood" aria-pressed="false">塔伊棋盒</button></div><label class="board-key"><input type="checkbox" id="labels" checked autocomplete="off">教学格号</label></div>
+<h2 id="board-title" class="visually-hidden">蓝釉塞尼特棋盘</h2>
+<div class="box-model"><div class="wood"><div id="board" class="board teaching" aria-label="塞尼特棋盘"></div></div><div class="box-face" aria-hidden="true"></div></div>
+<p class="win-goal"><strong>胜利条件：</strong>率先把己方 7 枚棋子全部移出棋盘。</p>
+<div class="board-foot"><span><i class="swatch ink" aria-hidden="true"></i>锥形方</span><span><i class="swatch ivory" aria-hidden="true"></i>轴形方</span><span class="path" id="path">从左上角第 1 格起步，三行蛇形前进</span></div>
+<p class="move-key">亮边：<b>空</b>空格 <b>换</b>换位 <b>击</b>击敌入水 <b>出</b>离盘 <b>水</b>自己落水</p>
+</section>
+<section class="panel controls" aria-labelledby="controls-title"><div class="band"><h2 id="controls-title">行棋</h2><button class="quiet" id="restart" type="button">重新开局</button></div>
+<div class="scoreboard"><div id="p0"><i class="swatch ink" aria-hidden="true"></i><div class="score-copy"><span class="score-name">锥形方<span class="side-role" id="role0"></span></span><small id="n0">离盘 0 / 7</small></div></div><div id="p1"><i class="swatch ivory" aria-hidden="true"></i><div class="score-copy"><span class="score-name">轴形方<span class="side-role" id="role1"></span></span><small id="n1">离盘 0 / 7</small></div></div></div>
+<div class="game-status"><div class="turn" id="turn"></div><p id="hint" class="hint" role="status"><span id="hint-main"></span><span id="hint-rule"></span></p></div>
+<div class="cast-zone"><div class="casting"><div id="sticks" aria-hidden="true"></div><span id="steps">尚未掷棒</span></div>
+<div class="action"><button id="roll" type="button">掷四根棒</button><button id="rescue" type="button" aria-hidden="true" disabled>救回棋子</button></div></div>
+<div class="mode"><span id="mode-summary">人机对战</span><button type="button" class="quiet" id="setup-open" aria-haspopup="dialog">开局设置</button></div>
+</section></div>
+<div class="extras"><details class="panel"><summary>规则速查</summary><div class="detail rule-guide">
+<p><strong>怎么赢：</strong>先把己方 7 枚棋子全部移出棋盘就赢。「离盘 0 / 7」是已经移出棋盘的棋子数，停在第 30 格还不算离盘。</p>
+<h3>1. 谁先走</h3>
+<p>双方各 7 枚，交错摆在第 1 至 14 格。锥形方先掷，之后按轮次交替。</p>
+<h3>2. 怎么掷棒、何时换手</h3>
+<p>每次掷四根棒：有几个亮面就走几步，四根全暗算五步。通常掷一、四、五并走完后可以再掷；掷二、三走完就换手。落水、救回棋子或没有合法走法时也会换手。</p>
+<h3>3. 怎么选棋子、怎么走</h3>
+<ul>
+<li>一掷只走一枚，点有亮边的己方棋格。沿 1 至 30 的蛇形路线数步；前进是顺着格号变大，不等于向右。</li>
+<li>通常只看落点，不看途中有几枚棋子。比如第 8 格掷三，可以越过第 9、10 格，到第 11 格。落点空着就走过去；落到对手孤子上通常互换位置；落到己方棋子，或沿路线紧挨同方棋子的对手棋子，都不能走这枚。</li>
+<li>只要有一枚能前进或离盘，就不能选后退。全队都不能前进或离盘时，才找能后退的棋子；前后都走不了就换手。</li>
+</ul>
+<h3>4. 特殊格</h3>
+<p class="rule-source">格号对应棋盘上的教学编号。格名参照 <a href="https://www.cs.brandeis.edu/~storer/JimPuzzles/GAMES/Senet/SenetReferences/WalkersRulesKendal.pdf">Kendall 的现代复原方案</a>。</p>
+<table class="houses"><thead><tr><th scope="col">格号</th><th scope="col">格名</th><th scope="col">规则</th></tr></thead><tbody>
+<tr><td>15</td><th scope="row">重生之屋</th><td>轮到你时，若有棋子落水且这格空着，可以不掷棒，把棋子救回这里，然后换手。</td></tr>
+<tr><td>26</td><th scope="row">美好之屋</th><td>前进必须先停在这格，不能跳过。已经在此的棋子掷五可直接离盘，掷一至四按点数走。由这里换掉末三格的对手孤子时，若水格空着，对手棋子先退入水格。</td></tr>
+<tr><td>27</td><th scope="row">水之屋（受辱之屋）</th><td>落水立即换手。下次轮到你，须先处理落水棋子，不能走别的棋子。可以救回空着的重生之屋；若选择掷棒，只有掷四才能让它直接离盘，没掷到就换手。水中的棋子不受相邻棋子的保护。</td></tr>
+<tr><td>28</td><th scope="row">三真理之屋</th><td>掷三可直接离盘；不能再往下一格走。全队无前进或离盘走法时，若水格空着，可退入水格。</td></tr>
+<tr><td>29</td><th scope="row">拉-阿图姆之屋</th><td>掷二可直接离盘；其他走法同第 28 格。</td></tr>
+<tr><td>30</td><th scope="row">末格</th><td>从这里掷任意点数都可离盘。到达这格本身不计入离盘数。</td></tr>
+</tbody></table>
+</div></details>
+<details class="panel"><summary>对局记录 <span id="entryCount"></span></summary><div class="detail"><ol id="history" class="history"></ol></div></details>
+<details class="panel collection"><summary>棋面图符与实物照片</summary>
+<div class="detail face-credit glyph-guide">
+<a id="board-source" href="https://art.thewalters.org/object/48.408/">蓝釉塞尼特棋盘 · 沃尔特斯艺术博物馆（48.408）</a>
+<div class="artifact-stack" id="blue-reference">
+<figure class="artifact"><img src="art/walters-face.webp" width="1050" height="517" loading="lazy" alt="蓝釉塞尼特棋盘的三十格面，末五格有图符。"><figcaption>三十格棋面。沃尔特斯艺术博物馆，48.408（CC0）。</figcaption></figure>
+<figure class="artifact"><img src="art/walters-back.webp" width="1050" height="562" loading="lazy" alt="蓝釉棋盘背面的黑色象形铭文。"><figcaption>铭文在板背，题及祭司 Nesi-amun-ipet；可见的长侧边没有铭文。</figcaption></figure>
+</div>
+<div class="artifact-stack" id="wood-reference" hidden>
+<figure class="artifact"><img src="taia.webp" width="828" height="552" loading="lazy" alt="塔伊木棋盒，长侧边有铭文，照片朝上的是二十格面。"><figcaption>塔伊棋盒侧铭与二十格面。大都会艺术博物馆，12.182.72a, b（公有领域）。</figcaption></figure>
+<figure class="artifact"><a href="https://www.metmuseum.org/art/collection/search/544775"><img src="art/met-0141a.webp" width="1080" height="608" loading="lazy" alt="大都会艺术博物馆另一件藏品的三十格面，第 26、27 格保有善字和水纹。"></a><figcaption>三十格图符取自另一件藏品：<a href="https://www.metmuseum.org/art/collection/search/544775">塞尼特棋盘 · 大都会艺术博物馆（01.4.1a）</a>，非塔伊棋盒底面。</figcaption></figure>
+</div>
+<ol id="glyph-list"></ol>
+</div></details>
+<details class="panel"><summary>规则与出处</summary><div class="detail">
+<p>玩法采用 Timothy Kendall 的<a href="https://www.cs.brandeis.edu/~storer/JimPuzzles/GAMES/Senet/SenetReferences/WalkersRulesKendal.pdf">现代规则复原</a>。网页采用无合法走法则换手、水格被占时不强退入水；四根棒按两面等概率、彼此独立计点。</p>
+</div></details></div>
+<footer>古代棋戏 · 塞尼特试玩</footer>
+</main>
+<dialog id="confirm"><form method="dialog"><h2>重新开局？</h2><p>本局进度和记录将清空。</p><div class="action"><button value="cancel">继续本局</button><button value="yes">开新局</button></div></form></dialog>
+<dialog id="setup" aria-labelledby="setup-title"><form id="setup-form">
+<h2 id="setup-title">开局设置</h2>
+<fieldset><legend>对局方式</legend><div class="setup-options setup-modes">
+<label><input type="radio" name="mode" value="solo" checked autocomplete="off"><span>人机对战</span></label>
+<label><input type="radio" name="mode" value="local" autocomplete="off"><span>双人同屏</span></label>
+</div></fieldset>
+<fieldset id="side-options"><legend>你执哪一方？</legend><div class="setup-options setup-sides">
+<label><input type="radio" name="side" value="cone" checked autocomplete="off"><span><i class="swatch ink" aria-hidden="true"></i>锥形<small>我先掷</small></span></label>
+<label><input type="radio" name="side" value="spool" autocomplete="off"><span><i class="swatch ivory" aria-hidden="true"></i>轴形<small>电脑先掷</small></span></label>
+<label><input type="radio" name="side" value="random" autocomplete="off"><span>随机<small>每局重抽</small></span></label>
+</div></fieldset>
+<p class="setup-note" id="setup-note"></p>
+<div class="action setup-actions"><button type="button" id="setup-cancel">取消</button><button type="submit" value="yes">开始对局</button></div>
+</form></dialog>
+<script type="module" src="app.mjs?v=mobile14"></script></body></html>

@@ -1,7 +1,7 @@
 ---
 title: About
 icon: fas fa-info-circle
-order: 5
+order: 8
 ---
 
 > 左之左之，君子宜之。右之右之，君子有之。

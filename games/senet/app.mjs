@@ -1,7 +1,9 @@
+import {chooseMove,difficultyNames} from './ai-levels.mjs?v=levels15';
+import {rescuePolicy} from './ai.mjs?v=levels15';
 import {fresh,names,special,toss,moves,play,rescue,moveOutcome,keepsTurn,rollName} from './engine.mjs?v=hint12';
 const $=id=>document.getElementById(id);
 const order=[...Array.from({length:10},(_,i)=>i+1),...Array.from({length:10},(_,i)=>20-i),...Array.from({length:10},(_,i)=>21+i)];
-let s=fresh(),mode='solo',seat='cone',human=0,timer=0;
+let s=fresh(),mode='solo',seat='cone',difficulty='easy',human=0,timer=0;
 const setup=$('setup'),form=$('setup-form'),confirm=$('confirm');
 const signs={
  blue:{26:['b26','葬床上的木乃伊','葬床下有三个「善」图符。'],27:['b27','河马','水之险。'],28:['b28','三位神','托特、舒与玛阿特（推测）。'],29:['b29','两位神','拉与阿图姆（推测）。'],30:['b30','荷鲁斯隼','棋盘末格。']},
@@ -100,7 +102,7 @@ function draw(){
   $('n'+p).textContent='离盘 '+s.off[p]+' / 7';
   $('role'+p).textContent=mode==='local'?'':p===human?'你':'电脑';
  }
- $('mode-summary').textContent=mode==='solo'?'人机对战':'双人同屏';
+ $('mode-summary').textContent=mode==='solo'?'人机对战 · '+difficultyNames[difficulty]:'双人同屏';
  $('turn').textContent=s.phase==='done'?names[s.winner]+'获胜':('第 '+s.round+' 回合 · '+names[s.turn]+(ai()?'（电脑）':''));
  $('hint-main').textContent=hint;
  $('hint-rule').textContent=rule;
@@ -118,13 +120,12 @@ function draw(){
  $('entryCount').textContent=s.history.length?'（'+s.history.length+' 条）':'';
  if(ai()&&!confirm.open&&!setup.open)timer=setTimeout(computer,s.phase==='roll'?550:450);
 }
-function value(m){return m.to===31?150:m.to===27?-70:(m.to-m.from)*4+(s.board[m.to]===1-s.turn?10:0)+(m.to===26?15:0)+m.to/15;}
 function computer(){
  if(!ai()||setup.open||confirm.open)return;
  if(s.phase==='roll'){
-  if(s.board[27]===s.turn&&s.board[15]===null&&s.off[s.turn]<6)advance(rescue(s));else advance(toss(s,cast()));
+  if(rescuePolicy(s))advance(rescue(s));else advance(toss(s,cast()));
  } else {
-  const m=moves(s).sort((a,b)=>value(b)-value(a))[0];
+  const m=chooseMove(s,difficulty);
   if(m)advance(play(s,m.from));
  }
 }
@@ -145,13 +146,16 @@ confirm.addEventListener('close',()=>{if(confirm.returnValue==='yes')reset();els
 
 function updateSetup(){
  const local=form.elements.mode.value==='local';
- $('side-options').hidden=local;
- $('side-options').disabled=local;
+ for(const id of ['side-options','difficulty-options']){
+  $(id).hidden=local;
+  $(id).disabled=local;
+ }
 }
 $('setup-open').onclick=()=>{
  clearTimeout(timer);
  form.elements.mode.value=mode;
  form.elements.side.value=seat;
+ form.elements.difficulty.value=difficulty;
  updateSetup();
  $('setup-note').textContent=s.history.length?'开始对局后，本局进度和记录将清空。':'锥形方按规则先掷。';
  setup.returnValue='';
@@ -163,7 +167,7 @@ form.addEventListener('submit',event=>{event.preventDefault();setup.close('start
 setup.addEventListener('close',()=>{
  if(setup.returnValue==='start'){
   mode=form.elements.mode.value;
-  if(mode==='solo')seat=form.elements.side.value;
+  if(mode==='solo'){seat=form.elements.side.value;difficulty=form.elements.difficulty.value;}
   reset();
  }else draw();
 });

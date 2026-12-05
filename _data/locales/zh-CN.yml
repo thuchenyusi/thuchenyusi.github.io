@@ -1,4 +1,5 @@
 # Site-specific tab label; all other translations come from Chirpy.
 tabs:
+  games: 游戏
   labs: 实验
   reviews: 鉴赏

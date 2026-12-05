@@ -194,6 +194,9 @@ function paintMovePreview(){
 function render(){
   const ready=phase==='ready';
   ui['game-page'].dataset.screen=ready?'setup':'play';
+  const root=document.documentElement;
+  if(!ready&&phase!=='won'){if(!root.hasAttribute('data-site-unsaved'))root.setAttribute('data-site-unsaved','刷新会结束当前对局。');}
+  else root.removeAttribute('data-site-unsaved');
   ui['game-page'].dataset.phase=phase;
   ui['game-page'].style.setProperty('--match-seats',state.h.length);
   const recent=history[history.length-1];

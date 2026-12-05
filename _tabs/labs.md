@@ -1,13 +1,10 @@
 ---
 title: labs
 icon: fas fa-flask
-order: 6
+order: 7
 ---
 
-## 网页游戏
-
-- [樗蒲]({{ '/games/chupu/' | relative_url }})：投五木、过双关，支持 2 至 5 人同屏对弈，可混合真人与三档电脑对手。
-- [塞尼特棋]({{ '/games/senet/' | relative_url }})：古埃及三十格棋，投四根棒走棋，可切换蓝釉棋盘和塔伊棋盒，支持人机与双人同屏。
+樗蒲与塞尼特棋已移到[游戏]({{ '/games/' | relative_url }})页。
 
 ## C/C++
 

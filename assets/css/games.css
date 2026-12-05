@@ -1,0 +1,55 @@
+.content ul.blog-games {
+  display: grid;
+  gap: .85rem;
+  list-style: none;
+  max-width: 46rem;
+  margin: 1rem 0 2rem;
+  padding: 0;
+}
+
+.content .blog-games > li {
+  margin: 0;
+}
+
+.content a.blog-game {
+  display: grid;
+  grid-template-columns: clamp(3rem, 10vw, 4rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(.7rem, 3vw, 1.1rem);
+  padding: clamp(.75rem, 3vw, 1rem);
+  border: 1px solid var(--main-border-color, #d3d7dc);
+  border-radius: .75rem;
+  background: var(--card-bg, transparent);
+  text-decoration: none;
+}
+
+.content .blog-game:hover,
+.content .blog-game:focus-visible {
+  border-color: var(--link-color, #27598a);
+}
+
+.content .blog-game:focus-visible {
+  outline: 2px solid var(--link-color, #27598a);
+  outline-offset: 3px;
+}
+
+.content .blog-game-icon {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.content .blog-game strong {
+  display: block;
+  margin: 0 0 .3rem;
+  color: var(--link-color, #27598a);
+  font-size: 1.28rem;
+  line-height: 1.35;
+}
+
+.content .blog-game p {
+  margin: 0;
+  color: var(--text-color, #34383d);
+  line-height: 1.55;
+}

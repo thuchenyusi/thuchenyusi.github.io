@@ -98,15 +98,16 @@ builds this archive automatically. See [blog-export.md](blog-export.md) for the
 archive layout, image conventions and local export commands. Python 3.10+ is
 required to generate the archive; reading it only needs a Markdown reader.
 
-## Chupu update notice
+## Site-wide update notice
 
-The Chupu page has its own static update notice rather than loading the Chirpy
-app bundle. During a Jekyll build, `_plugins/chupu-release.rb` fingerprints the
-game directory, stamps the HTML and local JS/CSS URLs, and writes
-`/games/chupu/version.json`. An already-open game checks that file while visible
-or when it comes back into focus. It navigates to a fresh URL only after the
-player chooses to update. A new article alone does not change the game version.
+The release hook stamps all built HTML, including standalone games and tabs,
+and publishes one `/site-release.json`. Open pages check it on load, return to
+focus, reconnection and periodically while visible. The client fetches the
+manifest without caching and never reloads automatically. A page with
+`data-site-unsaved` on its root can supply a warning and require a second click.
 
-Chirpy's offline cache remains enabled for the rest of the blog. The game path
-is excluded from new service-worker cache writes; a previously cached game
-page may need one fresh URL to pick up the update client in the first place.
+When PWA offline cache is enabled, the shared client registers the theme's
+worker but does not activate a waiting worker or reload other open tabs. A
+thin layer supplies network-first navigation and local scripts/styles, with
+offline fallback, and leaves other caching and the worker lifecycle to Chirpy.
+Clients still running a page from before this system need a fresh load once.

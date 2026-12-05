@@ -170,7 +170,7 @@ pwa:
     # Usually its value is the `baseurl` of another website that
     # shares the same domain name as the current website.
     deny_paths:
-      - "/games/chupu/"
+      - "/site-release.json"
 
 paginate: 10
 

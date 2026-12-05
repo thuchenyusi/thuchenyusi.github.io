@@ -41,6 +41,8 @@ jobs:
           python -B -m unittest discover -s tools/tests -p "test_*.py"
           bundle exec ruby tools/test_blog_export_input.rb
           bundle exec ruby tools/test_works_validation.rb
+      - name: Test site update and cache handling
+        run: node --test tools/tests/site-release.test.cjs
       - name: Check generated pages and local assets
         run: bundle exec ruby tools/check_site.rb
       - name: Upload site artifact

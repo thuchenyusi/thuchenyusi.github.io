@@ -1,0 +1,33 @@
+---
+title: games
+icon: fas fa-gamepad
+order: 6
+permalink: /games/
+---
+
+<link rel="stylesheet" href="{{ '/assets/css/games.css' | relative_url }}">
+
+<ul class="blog-games">
+  <li>
+    <a class="blog-game" href="{{ '/games/chupu/' | relative_url }}" aria-labelledby="game-chupu" aria-describedby="game-chupu-description">
+      <svg class="blog-game-icon" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <image href="{{ '/games/chupu/chupu-icon.svg' | relative_url }}" width="64" height="64"></image>
+      </svg>
+      <div>
+        <strong id="game-chupu">樗蒲</strong>
+        <p id="game-chupu-description">投五木、过双关的中国古代棋戏。支持 2 至 5 人同屏对弈，可混合真人与三档电脑对手。</p>
+      </div>
+    </a>
+  </li>
+  <li>
+    <a class="blog-game" href="{{ '/games/senet/' | relative_url }}" aria-labelledby="game-senet" aria-describedby="game-senet-description">
+      <svg class="blog-game-icon" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <image href="{{ '/games/senet/senet-icon.svg' | relative_url }}" width="64" height="64"></image>
+      </svg>
+      <div>
+        <strong id="game-senet">塞尼特棋</strong>
+        <p id="game-senet-description">投四根棒走棋的古埃及三十格棋。可切换蓝釉棋盘和塔伊棋盒，支持人机对战和双人同屏。</p>
+      </div>
+    </a>
+  </li>
+</ul>

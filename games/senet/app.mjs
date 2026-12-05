@@ -66,6 +66,9 @@ const ai=()=>mode==='solo'&&s.turn!==human&&s.phase!=='done';
 const cast=()=>Array.from({length:4},()=>Number(Math.random()<.5));
 function advance(t){if(t!==s){s=t;draw();}}
 function draw(){
+ const root=document.documentElement;
+ if(s.phase!=='done'&&s.history.length){if(!root.hasAttribute('data-site-unsaved'))root.setAttribute('data-site-unsaved','刷新会结束当前对局。');}
+ else root.removeAttribute('data-site-unsaved');
  clearTimeout(timer);
  const legal=new Map(s.phase==='move'?moves(s).map(m=>[m.from,m.to]):[]);
  const outcomes=new Map([...legal].map(([from,to])=>[from,moveOutcome(s,{from,to})]));

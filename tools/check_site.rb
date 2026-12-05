@@ -33,6 +33,22 @@ end
 %w[assets/js/data/search.json assets/js/data/swconf.js app.min.js sw.min.js sw.js feed.xml].each do |path|
   errors << "Missing theme endpoint: #{path}" unless root.join(path).file?
 end
+release = JSON.parse(root.join("site-release.json").read)
+pages.each do |file|
+  html = File.read(file)
+  next unless html.match?(%r{<head(?:\s[^>]*)?>}i)
+
+  doc = Nokogiri::HTML(html)
+  stamps = doc.css('meta[name="site-release"]')
+  scripts = doc.css("script[src]").map { |script| script["src"] }
+  path = Pathname.new(file).relative_path_from(root)
+  stamp = stamps.first
+  if stamps.size != 1 || stamp["content"] != release["revision"] || stamp["data-issued"].to_i != release["issued"]
+    errors << "#{path}: missing or inconsistent site release stamp"
+  end
+  errors << "#{path}: expected one site release script" unless scripts.grep(%r{/site-release\.js\?}).size == 1
+  errors << "#{path}: obsolete separate update client" if scripts.grep(%r{(?:/app\.min\.js\?.*register=|\Aupdate\.js\z)}).any?
+end
 search = JSON.parse(root.join("assets/js/data/search.json").read)
 errors << "Search index is empty" if search.empty?
 manifest = JSON.parse(root.join("assets/img/favicons/site.webmanifest").read)

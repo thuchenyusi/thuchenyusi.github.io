@@ -1,4 +1,4 @@
-import {mountHistory} from './match-history.mjs?v=history19';
+import {mountHistory,describeHistoryStep} from './match-history.mjs?v=record20';
 import {chooseMove,difficultyNames} from './ai-levels.mjs?v=levels16';
 import {rescuePolicy} from './ai.mjs?v=levels16';
 import {fresh,names,special,toss,moves,play,rescue,moveOutcome,keepsTurn,rollName} from './engine.mjs?v=hint12';
@@ -67,6 +67,7 @@ const ai=()=>mode==='solo'&&s.turn!==human&&s.phase!=='done';
 const cast=()=>Array.from({length:4},()=>Number(Math.random()<.5));
 const history=mountHistory({
  getTurns:()=>turnLog,
+ getViewer:()=>mode==='solo'?human:null,
  getSummary:()=>[$('mode-summary').textContent,s.phase==='done'?names[s.winner]+'获胜':'对局进行中'],
  onOpen:()=>clearTimeout(timer),
  onClose:draw,
@@ -79,7 +80,7 @@ function advance(t){
   if(turn?.round!==s.round){
    turn={round:s.round, side:s.turn, rows:[]};turnLog.push(turn);
   }
-  turn.rows.push(...lines);
+  turn.rows.push(...describeHistoryStep(s,t,lines.length));
  }
  s=t;draw();
 }

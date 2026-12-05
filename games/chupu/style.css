@@ -707,3 +707,6 @@ html:has(#match-history[open]) { overflow:hidden; }
   #game-page[data-screen="play"] .history-mobile-entry .match-recent { order:0; min-width:0; }
   #game-page[data-screen="play"] .history-mobile-entry .history-button { min-height:2.15rem; font-size:.76rem; }
 }
+
+.history-export-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem .5rem; padding-block:.12rem; }
+.history-export-actions > button { min-height:36px; }

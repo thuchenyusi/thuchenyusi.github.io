@@ -126,6 +126,20 @@
     const dialog=$('match-history'), close=$('history-close'), save=$('history-export');
     const scroll=$('history-scroll'), content=$('history-content'), downloads=$('history-downloads');
     let snapshot=[],generation=0,urls=[];
+    function shareButton(png,name,label,isCurrent,status){
+     if(typeof navigator.share!=='function'||typeof navigator.canShare!=='function'||typeof File!=='function')return null;
+     const data={files:[new File([png],name,{type:'image/png'})]};
+     try{if(!navigator.canShare(data))return null;}catch{return null;}
+     const button=document.createElement('button');
+     button.type='button';button.className='history-button';button.textContent=label;
+     button.addEventListener('click',async()=>{
+      status.textContent='';button.disabled=true;
+      try{await navigator.share(data);}
+      catch(error){if(error?.name!=='AbortError'&&isCurrent())status.textContent='未能打开分享菜单。请下载或打开图片。';}
+      finally{button.disabled=false;}
+     });
+     return button;
+    }
     function clearDownloads(){
       for(const url of urls)URL.revokeObjectURL(url);
       urls=[];
@@ -179,6 +193,7 @@
         const measure=document.createElement('canvas').getContext('2d');
         if(!measure)throw Error('Canvas unavailable');
         const pages=planPages(turns,row=>typeset(measure,row,castStyle));
+        const status=document.createElement('div');status.className='history-share-status';
         for(const [i,part] of pages.entries()){
           const canvas=drawPage(part,i,pages.length,hanNumber);
           const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
@@ -186,18 +201,22 @@
           if(!dialog.open||task!==generation)return;
           if(!png)throw Error('PNG export failed');
           const url=URL.createObjectURL(png);urls.push(url);
+          const group=document.createElement('div');group.className='history-export-actions';
           const link=document.createElement('a');
           const number=pages.length>1?'-'+(i+1):'';
           link.href=url;link.download='樗蒲-对局记录'+number+'.png';
           link.textContent=pages.length>1?'下载第 '+(i+1)+' 张':'下载长图';
-          downloads.append(link);
+          const share=shareButton(png,link.download,pages.length>1?'分享第 '+(i+1)+' 张':'分享图片',()=>task===generation,status);
+          if(share)group.append(share);
+          group.append(link);
           if(pages.length===1){
             const preview=document.createElement('a');
             preview.href=url;preview.target='_blank';preview.rel='noopener';preview.textContent='打开图片';
-            downloads.append(preview);
+            group.append(preview);
           }
+          downloads.append(group);
         }
-        downloads.hidden=false;
+        downloads.append(status);downloads.hidden=false;
       }catch{
         if(task!==generation)return;
         clearDownloads();downloads.textContent='无法生成长图，可以直接截取当前画面。';downloads.hidden=false;

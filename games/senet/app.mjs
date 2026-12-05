@@ -1,9 +1,10 @@
+import {mountHistory} from './match-history.mjs?v=history19';
 import {chooseMove,difficultyNames} from './ai-levels.mjs?v=levels16';
 import {rescuePolicy} from './ai.mjs?v=levels16';
 import {fresh,names,special,toss,moves,play,rescue,moveOutcome,keepsTurn,rollName} from './engine.mjs?v=hint12';
 const $=id=>document.getElementById(id);
 const order=[...Array.from({length:10},(_,i)=>i+1),...Array.from({length:10},(_,i)=>20-i),...Array.from({length:10},(_,i)=>21+i)];
-let s=fresh(),mode='solo',seat='cone',difficulty='easy',human=0,timer=0;
+let s=fresh(),mode='solo',seat='cone',difficulty='easy',human=0,timer=0,turnLog=[];
 const setup=$('setup'),form=$('setup-form'),confirm=$('confirm');
 const signs={
  blue:{26:['b26','葬床上的木乃伊','葬床下有三个「善」图符。'],27:['b27','河马','水之险。'],28:['b28','三位神','托特、舒与玛阿特（推测）。'],29:['b29','两位神','拉与阿图姆（推测）。'],30:['b30','荷鲁斯隼','棋盘末格。']},
@@ -64,7 +65,24 @@ let initialStyle='blue';try{initialStyle=localStorage.getItem('senet-board-style
 setStyle(initialStyle);
 const ai=()=>mode==='solo'&&s.turn!==human&&s.phase!=='done';
 const cast=()=>Array.from({length:4},()=>Number(Math.random()<.5));
-function advance(t){if(t!==s){s=t;draw();}}
+const history=mountHistory({
+ getTurns:()=>turnLog,
+ getSummary:()=>[$('mode-summary').textContent,s.phase==='done'?names[s.winner]+'获胜':'对局进行中'],
+ onOpen:()=>clearTimeout(timer),
+ onClose:draw,
+});
+function advance(t){
+ if(t===s)return;
+ const lines=t.history.slice(s.history.length);
+ if(lines.length){
+  let turn=turnLog.at(-1);
+  if(turn?.round!==s.round){
+   turn={round:s.round, side:s.turn, rows:[]};turnLog.push(turn);
+  }
+  turn.rows.push(...lines);
+ }
+ s=t;draw();
+}
 function draw(){
  const root=document.documentElement;
  if(s.phase!=='done'&&s.history.length){if(!root.hasAttribute('data-site-unsaved'))root.setAttribute('data-site-unsaved','刷新会结束当前对局。');}
@@ -118,13 +136,10 @@ function draw(){
   $('sticks').dataset.current=s.sticks.join(',');
   $('sticks').replaceChildren(...Array.from({length:4},(_,i)=>{const e=document.createElement('span');e.className='stick '+(s.sticks[i]===undefined?'':(s.sticks[i]?'light cast':'dark cast'));return e;}));
  }
- const list=s.history.length?s.history.slice().reverse():['尚无行棋记录。'];
- $('history').replaceChildren(...list.map(line=>{const li=document.createElement('li');li.textContent=line;return li;}));
- $('entryCount').textContent=s.history.length?'（'+s.history.length+' 条）':'';
- if(ai()&&!confirm.open&&!setup.open)timer=setTimeout(computer,s.phase==='roll'?550:450);
+ if(ai()&&!confirm.open&&!setup.open&&!history.isOpen())timer=setTimeout(computer,s.phase==='roll'?550:450);
 }
 function computer(){
- if(!ai()||setup.open||confirm.open)return;
+ if(!ai()||setup.open||confirm.open||history.isOpen())return;
  if(s.phase==='roll'){
   if(rescuePolicy(s))advance(rescue(s));else advance(toss(s,cast()));
  } else {
@@ -141,7 +156,7 @@ $('roll').onclick=()=>{if(!ai())advance(toss(s,cast()));};
 $('rescue').onclick=()=>{if(!ai())advance(rescue(s));};
 function reset(){
  human=seat==='random'?Number(Math.random()<.5):Number(seat==='spool');
- s=fresh();draw();
+ turnLog=[];s=fresh();draw();
 }
 function confirmReset(){clearTimeout(timer);confirm.returnValue='';confirm.showModal();}
 $('restart').onclick=()=>{s.history.length?confirmReset():reset();};

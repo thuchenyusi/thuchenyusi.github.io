@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>塞尼特棋 · 三十格之旅</title><meta name="description" content="参考古埃及塔伊棋盒与 Kendall 复原规则的塞尼特棋。"><meta name="theme-color" content="#181411"><link rel="stylesheet" href="style.css?v=opening17"><link rel="canonical" href="https://blog.yurich.me/games/senet/">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>塞尼特棋 · Senet</title><meta name="description" content="参考古埃及塔伊棋盒与 Kendall 复原规则的塞尼特棋。"><meta name="theme-color" content="#181411"><link rel="stylesheet" href="style.css?v=history19"><link rel="canonical" href="https://blog.yurich.me/games/senet/">
 <link rel="icon" href="senet-icon.svg" type="image/svg+xml">
 <link rel="icon" href="senet-icon-32.png" type="image/png" sizes="32x32">
 <link rel="shortcut icon" href="favicon.ico">
@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:site_name" content="宜有阁">
-<meta property="og:title" content="塞尼特棋 · 三十格之旅">
+<meta property="og:title" content="塞尼特棋 · Senet">
 <meta property="og:description" content="投四根棒，走过古埃及的三十格。人机对弈或双人同屏。">
 <meta property="og:url" content="https://blog.yurich.me/games/senet/">
 <meta property="og:image" content="https://blog.yurich.me/games/senet/senet-share.png">
@@ -16,7 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body><main class="shell" data-piece-theme="blue">
-<header class="heading"><h1>塞尼特<span>棋</span></h1><p class="subtitle"><span lang="en">SENET</span><i></i> 三十格之旅</p></header>
+<!-- Hieroglyphic name sn.t, normalized as O34–N35–X1–Y5; TLA lemma 400063. -->
+<header class="heading"><h1>塞尼特<span>棋</span></h1><p class="senet-names"><span class="senet-egy" lang="egy-Egyp" dir="ltr" role="img" aria-label="古埃及语 sn.t">𓊃𓈖𓏏𓏠</span><span class="senet-separator" aria-hidden="true">·</span><span class="senet-en" lang="en">Senet</span></p></header>
 <div class="layout"><section class="board-panel" aria-labelledby="board-title" data-board-style="blue">
 <div class="board-toolbar"><div class="board-switch" role="group" aria-label="棋盘款式"><button type="button" data-style-choice="blue" aria-pressed="true">蓝釉棋盘</button><button type="button" data-style-choice="wood" aria-pressed="false">塔伊棋盒</button></div><label class="board-key"><input type="checkbox" id="labels" checked autocomplete="off">教学格号</label></div>
 <h2 id="board-title" class="visually-hidden">蓝釉塞尼特棋盘</h2>
@@ -28,7 +29,7 @@
 <section class="panel controls" aria-labelledby="controls-title"><div class="band"><h2 id="controls-title">行棋</h2><div class="opening-actions" role="group" aria-label="开局操作"><button type="button" class="quiet" id="setup-open" aria-haspopup="dialog">开局设置</button><button class="quiet" id="restart" type="button">重新开局</button></div></div>
 <div class="scoreboard"><div id="p0"><i class="swatch ink" aria-hidden="true"></i><div class="score-copy"><span class="score-name">锥形方<span class="side-role" id="role0"></span></span><small id="n0">离盘 0 / 7</small></div></div><div id="p1"><i class="swatch ivory" aria-hidden="true"></i><div class="score-copy"><span class="score-name">轴形方<span class="side-role" id="role1"></span></span><small id="n1">离盘 0 / 7</small></div></div></div>
 <div class="game-status"><div class="turn" id="turn"></div><p id="hint" class="hint" role="status"><span id="hint-main"></span><span id="hint-rule"></span></p></div>
-<div class="cast-zone"><div class="casting"><div id="sticks" aria-hidden="true"></div><span id="steps">尚未掷棒</span></div>
+<div class="cast-zone"><div class="casting"><div id="sticks" aria-hidden="true"></div><div class="cast-summary"><span id="steps">尚未掷棒</span><button class="quiet" id="history-open" type="button" aria-haspopup="dialog" aria-controls="match-history">对局记录</button></div></div>
 <div class="action"><button id="roll" type="button">掷四根棒</button><button id="rescue" type="button" aria-hidden="true" disabled>救回棋子</button></div></div>
 <div class="mode"><span id="mode-summary">人机对战</span></div>
 </section></div>
@@ -55,7 +56,6 @@
 <tr><td>30</td><th scope="row">末格</th><td>从这里掷任意点数都可离盘。到达这格本身不计入离盘数。</td></tr>
 </tbody></table>
 </div></details>
-<details class="panel"><summary>对局记录 <span id="entryCount"></span></summary><div class="detail"><ol id="history" class="history"></ol></div></details>
 <details class="panel collection"><summary>棋面图符与实物照片</summary>
 <div class="detail face-credit glyph-guide">
 <a id="board-source" href="https://art.thewalters.org/object/48.408/">蓝釉塞尼特棋盘 · 沃尔特斯艺术博物馆（48.408）</a>
@@ -72,8 +72,14 @@
 <details class="panel"><summary>规则与出处</summary><div class="detail">
 <p>玩法采用 Timothy Kendall 的<a href="https://www.cs.brandeis.edu/~storer/JimPuzzles/GAMES/Senet/SenetReferences/WalkersRulesKendal.pdf">现代规则复原</a>。网页采用无合法走法则换手、水格被占时不强退入水；四根棒按两面等概率、彼此独立计点。</p>
 </div></details></div>
-<footer>古代棋戏 · 塞尼特试玩</footer>
 </main>
+<dialog id="match-history" aria-labelledby="history-title">
+<div class="history-layout">
+<header class="history-head"><h2 id="history-title">对局记录</h2><div class="history-actions"><button type="button" class="quiet" id="history-export">导出长图</button><button type="button" class="quiet" id="history-close" autofocus>返回棋局</button></div></header>
+<div id="history-downloads" class="history-downloads" role="status" hidden></div>
+<div id="history-scroll" class="history-scroll" role="region" tabindex="0" aria-label="对局记录详情"><p id="history-summary" class="history-summary"></p><div id="history-content"></div></div>
+</div>
+</dialog>
 <dialog id="confirm"><form method="dialog"><h2>重新开局？</h2><p>本局进度和记录将清空。</p><div class="action"><button value="cancel">继续本局</button><button value="yes">开新局</button></div></form></dialog>
 <dialog id="setup" aria-labelledby="setup-title"><form id="setup-form">
 <h2 id="setup-title">开局设置</h2>
@@ -93,4 +99,4 @@
 <p class="setup-note" id="setup-note"></p>
 <div class="action setup-actions"><button type="button" id="setup-cancel">取消</button><button type="submit" value="yes">开始对局</button></div>
 </form></dialog>
-<script type="module" src="app.mjs?v=levels16"></script></body></html>
+<script type="module" src="app.mjs?v=history19"></script></body></html>

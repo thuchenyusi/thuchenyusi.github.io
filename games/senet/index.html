@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>塞尼特棋 · 三十格之旅</title><meta name="description" content="参考古埃及塔伊棋盒与 Kendall 复原规则的塞尼特棋。"><meta name="theme-color" content="#181411"><link rel="stylesheet" href="style.css?v=levels16"><link rel="canonical" href="https://blog.yurich.me/games/senet/">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>塞尼特棋 · 三十格之旅</title><meta name="description" content="参考古埃及塔伊棋盒与 Kendall 复原规则的塞尼特棋。"><meta name="theme-color" content="#181411"><link rel="stylesheet" href="style.css?v=opening17"><link rel="canonical" href="https://blog.yurich.me/games/senet/">
 <link rel="icon" href="senet-icon.svg" type="image/svg+xml">
 <link rel="icon" href="senet-icon-32.png" type="image/png" sizes="32x32">
 <link rel="shortcut icon" href="favicon.ico">
@@ -25,12 +25,12 @@
 <div class="board-foot"><span><i class="swatch ink" aria-hidden="true"></i>锥形方</span><span><i class="swatch ivory" aria-hidden="true"></i>轴形方</span><span class="path" id="path">从左上角第 1 格起步，三行蛇形前进</span></div>
 <p class="move-key">亮边：<b>空</b>空格 <b>换</b>换位 <b>击</b>击敌入水 <b>出</b>离盘 <b>水</b>自己落水</p>
 </section>
-<section class="panel controls" aria-labelledby="controls-title"><div class="band"><h2 id="controls-title">行棋</h2><button class="quiet" id="restart" type="button">重新开局</button></div>
+<section class="panel controls" aria-labelledby="controls-title"><div class="band"><h2 id="controls-title">行棋</h2><div class="opening-actions" role="group" aria-label="开局操作"><button type="button" class="quiet" id="setup-open" aria-haspopup="dialog">开局设置</button><button class="quiet" id="restart" type="button">重新开局</button></div></div>
 <div class="scoreboard"><div id="p0"><i class="swatch ink" aria-hidden="true"></i><div class="score-copy"><span class="score-name">锥形方<span class="side-role" id="role0"></span></span><small id="n0">离盘 0 / 7</small></div></div><div id="p1"><i class="swatch ivory" aria-hidden="true"></i><div class="score-copy"><span class="score-name">轴形方<span class="side-role" id="role1"></span></span><small id="n1">离盘 0 / 7</small></div></div></div>
 <div class="game-status"><div class="turn" id="turn"></div><p id="hint" class="hint" role="status"><span id="hint-main"></span><span id="hint-rule"></span></p></div>
 <div class="cast-zone"><div class="casting"><div id="sticks" aria-hidden="true"></div><span id="steps">尚未掷棒</span></div>
 <div class="action"><button id="roll" type="button">掷四根棒</button><button id="rescue" type="button" aria-hidden="true" disabled>救回棋子</button></div></div>
-<div class="mode"><span id="mode-summary">人机对战</span><button type="button" class="quiet" id="setup-open" aria-haspopup="dialog">开局设置</button></div>
+<div class="mode"><span id="mode-summary">人机对战</span></div>
 </section></div>
 <div class="extras"><details class="panel"><summary>规则速查</summary><div class="detail rule-guide">
 <p><strong>怎么赢：</strong>先把己方 7 枚棋子全部移出棋盘就赢。「离盘 0 / 7」是已经移出棋盘的棋子数，停在第 30 格还不算离盘。</p>

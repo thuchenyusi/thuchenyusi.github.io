@@ -4,8 +4,6 @@ icon: fas fa-flask
 order: 7
 ---
 
-樗蒲与塞尼特棋已移到[游戏]({{ '/games/' | relative_url }})页。
-
 ## C/C++
 
 - [cppreference](https://zh.cppreference.com/)

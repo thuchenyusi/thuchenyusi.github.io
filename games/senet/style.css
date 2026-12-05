@@ -184,7 +184,8 @@ html{scrollbar-gutter:stable}
 .score-name{display:inline-flex;align-items:baseline;gap:.24rem;white-space:nowrap}
 .side-role{font-size:.75rem;color:var(--muted);line-height:1}
 .side-role:not(:empty)::before{content:"· ";color:var(--gold)}
-.controls .mode{justify-content:space-between;flex-wrap:nowrap}
+.controls .opening-actions{display:flex;gap:.35rem;align-items:center;flex:none}
+.controls .opening-actions button{white-space:nowrap}
 #setup{width:min(28rem,calc(100% - 2rem));max-height:calc(100dvh - 1rem);padding:1rem 1.2rem;border-color:#84613d;box-shadow:0 16px 70px #080503b0;overflow:auto}
 #setup h2{font-size:1.34rem}
 #setup form{display:grid;gap:.85rem}

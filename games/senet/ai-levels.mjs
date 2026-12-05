@@ -1,7 +1,7 @@
 import {fresh,moves,play,protectedAt} from './engine.mjs?v=hint12';
-import {baseline,protective,scoreBaseline,exposure} from './ai.mjs?v=levels15';
+import {baseline,scoreBaseline,exposure} from './ai.mjs?v=levels16';
 
-export const difficultyNames=Object.freeze({easy:'入门',normal:'进阶',hard:'高手'});
+export const difficultyNames=Object.freeze({easy:'入门',hard:'高手'});
 const throwWeights=[4,6,4,1,1];
 const remaining=Array.from({length:32},(_,i)=>i===31?0:(31-i)/2);
 const transition=Array.from({length:31},(_,i)=>i&&throwWeights.map((weight,j)=>{
@@ -39,9 +39,6 @@ function expert(s){
  }
  return picked;
 }
-export function chooseMove(s,difficulty,random=Math.random){
- if(difficulty==='hard')return expert(s);
- // Keep a measurable step between the basic and endgame-aware opponents.
- if(difficulty==='normal'&&random()<.68)return protective(s);
- return baseline(s);
+export function chooseMove(s,difficulty){
+ return difficulty==='hard'?expert(s):baseline(s);
 }

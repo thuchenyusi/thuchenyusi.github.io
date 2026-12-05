@@ -1,4 +1,4 @@
-import {moves,play,protectedAt,moveOutcome} from './engine.mjs?v=hint12';
+import {moves,protectedAt,moveOutcome} from './engine.mjs?v=hint12';
 
 // Exact four-stick distribution used in this implementation.
 const outcomes=[[1,4],[2,6],[3,4],[4,1],[5,1]];
@@ -10,12 +10,6 @@ export function baseline(s){
 }
 export function rescuePolicy(s){
  return s.board[27]===s.turn&&s.board[15]===null&&s.off[s.turn]<6;
-}
-function sheltered(board,p){
- let result=0;
- for(let i=1;i<=30;i++)
-  if(board[i]===p&&protectedAt(board,i))result++;
- return result;
 }
 export function exposure(s,defender){
  const enemy=1-defender, b=s.board;
@@ -42,18 +36,4 @@ export function exposure(s,defender){
   expected+=worst*weight/16;
  }
  return expected;
-}
-export function protective(s,{pairs=1,risk=0.6,continuation=0.5,opponentPairs=0}={}){
- const player=s.turn;
- let best, high=-Infinity;
- for(const m of moves(s)){
-  let quality=scoreBaseline(s,m);
-  const next=play(s,m.from);
-  if(next.phase==='done')return m;
-  if(pairs)quality+=pairs*sheltered(next.board,player);
-  if(opponentPairs)quality-=opponentPairs*sheltered(next.board,1-player);
-  if(risk)quality-=risk*(next.turn===player?continuation:1)*exposure(next,player);
-  if(quality>high){best=m;high=quality;}
- }
- return best;
 }

@@ -1,5 +1,5 @@
-import {chooseMove,difficultyNames} from './ai-levels.mjs?v=levels15';
-import {rescuePolicy} from './ai.mjs?v=levels15';
+import {chooseMove,difficultyNames} from './ai-levels.mjs?v=levels16';
+import {rescuePolicy} from './ai.mjs?v=levels16';
 import {fresh,names,special,toss,moves,play,rescue,moveOutcome,keepsTurn,rollName} from './engine.mjs?v=hint12';
 const $=id=>document.getElementById(id);
 const order=[...Array.from({length:10},(_,i)=>i+1),...Array.from({length:10},(_,i)=>20-i),...Array.from({length:10},(_,i)=>21+i)];

@@ -266,7 +266,7 @@ html{scrollbar-gutter:stable}
  .teaching .cell[data-gate] .gate-stop{transform-origin:left center}
 }
 
-.setup-difficulties{grid-template-columns:repeat(3,minmax(0,1fr))}
+.setup-difficulties{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-height:410px) and (min-width:580px) and (orientation:landscape){
  #setup form{grid-template-columns:1fr 1fr;column-gap:.65rem}
  #setup h2,#side-options,.setup-note,.setup-actions{grid-column:1/-1}

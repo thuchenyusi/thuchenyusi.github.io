@@ -111,3 +111,16 @@ worker but does not activate a waiting worker or reload other open tabs. A
 thin layer supplies network-first navigation and local scripts/styles, with
 offline fallback, and leaves other caching and the worker lifecycle to Chirpy.
 Clients still running a page from before this system need a fresh load once.
+
+## Site icon and share cards
+
+The favicon includes the single cinnabar seal at multiple sizes. Keep the SVG,
+PNG and installed shortcut images aligned; bump the version on cached icon
+links when the raster art changes. The sidebar avatar and standalone game
+icons are separate.
+
+The home page declares its poem and wide sharing image in its front matter.
+The metadata hook adds a second, square Open Graph image; platforms choose
+whether and how to crop a preview. The tab share hook uses the existing
+localized sidebar labels without adding descriptions to tab cards. It does not
+change post, review-entry or standalone game metadata.

@@ -1,3 +1,9 @@
+{% if page.share_square %}
+<meta property="og:image" content="{{ page.share_square.path | absolute_url }}">
+<meta property="og:image:width" content="{{ page.share_square.size }}">
+<meta property="og:image:height" content="{{ page.share_square.size }}">
+<meta property="og:image:alt" content="{{ page.image.alt | escape }}">
+{% endif %}
 <!-- Keep site customizations outside the theme's layouts. -->
 {% if site.sakura.enabled %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/{{ site.sakura.repository }}@{{ site.sakura.revision }}/dist/sakura.min.css">

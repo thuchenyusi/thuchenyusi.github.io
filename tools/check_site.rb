@@ -56,5 +56,35 @@ manifest.fetch("icons").each do |icon|
   errors << "Missing PWA icon: #{icon['src']}" unless root.join(icon.fetch("src").delete_prefix("/")).file?
 end
 
+# Validate the public share-card contract after both the SEO and release hooks.
+home = Nokogiri::HTML(root.join("index.html").read)
+home_title = home.css('head meta[property="og:title"]').map { |tag| tag["content"] }
+poem = "左之左之，君子宜之。右之右之，君子有之。"
+unless home_title == ["宜有阁"] && home.css('head meta[property="og:description"]').map { |tag| tag["content"] } == [poem]
+  errors << "Home share title or quotation is missing"
+end
+image_paths = home.css('head meta[property="og:image"]').filter_map { |tag| URI(tag["content"]).path }
+unless image_paths == %w[/assets/img/sharing/yiyou-share-wide.jpg /assets/img/sharing/yiyou-share-square.jpg] &&
+       image_paths.all? { |path| root.join(path.delete_prefix("/")).file? }
+  errors << "Home share images are missing or not in preferred order"
+end
+
+tabs = {
+  "categories" => "分类", "tags" => "标签", "archives" => "归档",
+  "reviews" => "鉴赏", "games" => "游戏", "labs" => "实验", "about" => "关于"
+}
+tabs.each do |slug, label|
+  path = root.join(slug, "index.html")
+  tab = Nokogiri::HTML(path.read)
+  %w[og:title twitter:title].each do |field|
+    unless tab.css(%(head meta[property="#{field}"])).map { |tag| tag["content"] } == ["#{label} | 宜有阁"]
+      errors << "#{slug}: incorrect #{field} share title"
+    end
+  end
+  unless tab.css('head meta[name="description"], head meta[property="og:description"], head meta[name="twitter:description"]').empty?
+    errors << "#{slug}: unexpected share description"
+  end
+end
+
 abort errors.uniq.join("\n") unless errors.empty?
 puts "Checked #{pages.size} pages, #{checked} local references, #{search.size} search entries and PWA assets."

@@ -1,3 +1,4 @@
+import {mountTutorial} from './tutorial.mjs';
 import {mountHistory,describeHistoryStep} from './match-history.mjs?v=record20';
 import {chooseMove,difficultyNames} from './ai-levels.mjs?v=levels16';
 import {rescuePolicy} from './ai.mjs?v=levels16';
@@ -30,8 +31,8 @@ for(const i of order){
  const b=document.createElement('button');b.type='button';b.className='cell';
  if(i===27)b.dataset.water='';if(i>=28||i===15)b.dataset.ritual='';if(i===26)b.dataset.gate='';
  const n=document.createElement('span');n.className='idx';n.textContent=i;n.setAttribute('aria-hidden','true');b.append(n);
- const glyph=document.createElement('span');glyph.className='sigil';glyph.textContent=({15:'重生',26:'出·五',27:'水',28:'出·三',29:'出·二',30:'出'})[i]||'';glyph.setAttribute('aria-hidden','true');b.append(glyph);
- if(i===26){const stop=document.createElement('span');stop.className='sigil gate-stop';stop.textContent='必停';stop.setAttribute('aria-hidden','true');b.append(stop);}
+ const glyph=document.createElement('span');glyph.className='sigil';glyph.textContent=({15:'重生',26:'出·五',27:'出·四',28:'出·三',29:'出·二',30:'出'})[i]||'';glyph.setAttribute('aria-hidden','true');b.append(glyph);
+ if(i===26||i===27){const stop=document.createElement('span');stop.className='sigil gate-stop';stop.textContent=i===26?'必停':'水';stop.setAttribute('aria-hidden','true');b.append(stop);}
  const art=document.createElement('span');art.className='board-sign';art.setAttribute('aria-hidden','true');b.append(art);
  const piece=document.createElement('span');piece.setAttribute('aria-hidden','true');b.append(piece);
  const marker=document.createElement('span');marker.className='move-tag';marker.setAttribute('aria-hidden','true');marker.hidden=true;b.append(marker);
@@ -115,7 +116,7 @@ function draw(){
   b.disabled=!available;
   const plan=outcome?(dest===31?'可离盘':'到第 '+dest+' 格，'+outcomeLabels[outcome.kind][1]
    +(outcome.kind==='swap'?'，对手到第 '+i+' 格'+(dest===27?'，自己落水':''):'')):'';
-  b.setAttribute('aria-label','第 '+i+' 格'+(special[i]?'，'+special[i][1]:'')+(i===26?'，必停，掷五可离盘':'')+(p!==null?'，'+names[p]:'')+(plan?'，'+plan:''));
+  b.setAttribute('aria-label','第 '+i+' 格'+(special[i]?'，'+special[i][1]:'')+(i===26?'，必停，掷五可离盘':i===27?'，水中掷四可离盘':'')+(p!==null?'，'+names[p]:'')+(plan?'，'+plan:''));
   const base=b.dataset.artTitle||'';
   if(plan||base)b.title=[plan,base].filter(Boolean).join(' · ');else b.removeAttribute('title');
  }
@@ -137,10 +138,10 @@ function draw(){
   $('sticks').dataset.current=s.sticks.join(',');
   $('sticks').replaceChildren(...Array.from({length:4},(_,i)=>{const e=document.createElement('span');e.className='stick '+(s.sticks[i]===undefined?'':(s.sticks[i]?'light cast':'dark cast'));return e;}));
  }
- if(ai()&&!confirm.open&&!setup.open&&!history.isOpen())timer=setTimeout(computer,s.phase==='roll'?550:450);
+ if(ai()&&!confirm.open&&!setup.open&&!history.isOpen()&&!$('tutorial').open)timer=setTimeout(computer,s.phase==='roll'?550:450);
 }
 function computer(){
- if(!ai()||setup.open||confirm.open||history.isOpen())return;
+ if(!ai()||setup.open||confirm.open||history.isOpen()||$('tutorial').open)return;
  if(s.phase==='roll'){
   if(rescuePolicy(s))advance(rescue(s));else advance(toss(s,cast()));
  } else {
@@ -189,5 +190,10 @@ setup.addEventListener('close',()=>{
   if(mode==='solo'){seat=form.elements.side.value;difficulty=form.elements.difficulty.value;}
   reset();
  }else draw();
+});
+mountTutorial({
+ getStyle:()=>document.querySelector('.board-panel').dataset.boardStyle,
+ getBox:()=>document.querySelector('.board-panel .box-model'),
+ onOpen:()=>clearTimeout(timer),onClose:draw
 });
 draw();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>塞尼特棋 · Senet</title><meta name="description" content="参考古埃及塔伊棋盒与 Kendall 复原规则的塞尼特棋。"><meta name="theme-color" content="#181411"><link rel="stylesheet" href="style.css?v=record20"><link rel="canonical" href="https://blog.yurich.me/games/senet/">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>塞尼特棋 · Senet</title><meta name="description" content="参考古埃及塔伊棋盒与 Kendall 复原规则的塞尼特棋。"><meta name="theme-color" content="#181411"><link rel="stylesheet" href="style.css?v=tutorial1"><link rel="stylesheet" href="tutorial.css?v=tutorial1"><link rel="canonical" href="https://blog.yurich.me/games/senet/">
 <link rel="icon" href="senet-icon.svg" type="image/svg+xml">
 <link rel="icon" href="senet-icon-32.png" type="image/png" sizes="32x32">
 <link rel="shortcut icon" href="favicon.ico">
@@ -17,7 +17,7 @@
 </head>
 <body><main class="shell" data-piece-theme="blue">
 <!-- Hieroglyphic name sn.t, normalized as O34–N35–X1–Y5; TLA lemma 400063. -->
-<header class="heading"><h1>塞尼特<span>棋</span></h1><p class="senet-names"><span class="senet-egy" lang="egy-Egyp" dir="ltr" role="img" aria-label="古埃及语 sn.t">𓊃𓈖𓏏𓏠</span><span class="senet-separator" aria-hidden="true">·</span><span class="senet-en" lang="en">Senet</span></p></header>
+<header class="heading"><div class="senet-title-group"><h1>塞尼特<span>棋</span></h1><p class="senet-names"><span class="senet-egy" lang="egy-Egyp" dir="ltr" role="img" aria-label="古埃及语 sn.t">𓊃𓈖𓏏𓏠</span><span class="senet-separator" aria-hidden="true">·</span><span class="senet-en" lang="en">Senet</span></p></div><button id="tutorial-open" type="button" aria-haspopup="dialog" aria-controls="tutorial"><span>玩法教学</span><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></header>
 <div class="layout"><section class="board-panel" aria-labelledby="board-title" data-board-style="blue">
 <div class="board-toolbar"><div class="board-switch" role="group" aria-label="棋盘款式"><button type="button" data-style-choice="blue" aria-pressed="true">蓝釉棋盘</button><button type="button" data-style-choice="wood" aria-pressed="false">塔伊棋盒</button></div><label class="board-key"><input type="checkbox" id="labels" checked autocomplete="off">教学格号</label></div>
 <h2 id="board-title" class="visually-hidden">蓝釉塞尼特棋盘</h2>
@@ -30,7 +30,7 @@
 <div class="scoreboard"><div id="p0"><i class="swatch ink" aria-hidden="true"></i><div class="score-copy"><span class="score-name">锥形方<span class="side-role" id="role0"></span></span><small id="n0">离盘 0 / 7</small></div></div><div id="p1"><i class="swatch ivory" aria-hidden="true"></i><div class="score-copy"><span class="score-name">轴形方<span class="side-role" id="role1"></span></span><small id="n1">离盘 0 / 7</small></div></div></div>
 <div class="game-status"><div class="turn-row"><div class="turn" id="turn"></div><button class="quiet" id="history-open" type="button" aria-haspopup="dialog" aria-controls="match-history">对局记录</button></div><p id="hint" class="hint" role="status"><span id="hint-main"></span><span id="hint-rule"></span></p></div>
 <div class="cast-zone"><div class="casting"><div id="sticks" aria-hidden="true"></div><span id="steps">尚未掷棒</span></div>
-<div class="action"><button id="roll" type="button">掷四根棒</button><button id="rescue" type="button" aria-hidden="true" disabled>救回棋子</button></div></div>
+<div class="action cast-actions" role="group" aria-label="本回合操作"><button id="rescue" class="cast-rescue" type="button" aria-hidden="true" disabled>救回棋子</button><button id="roll" type="button">掷四根棒</button></div></div>
 <div class="mode"><span id="mode-summary">人机对战</span></div>
 </section></div>
 <div class="extras"><details class="panel"><summary>规则速查</summary><div class="detail rule-guide">
@@ -48,9 +48,9 @@
 <h3>4. 特殊格</h3>
 <p class="rule-source">格号对应棋盘上的教学编号。格名参照 <a href="https://www.cs.brandeis.edu/~storer/JimPuzzles/GAMES/Senet/SenetReferences/WalkersRulesKendal.pdf">Kendall 的现代复原方案</a>。</p>
 <table class="houses"><thead><tr><th scope="col">格号</th><th scope="col">格名</th><th scope="col">规则</th></tr></thead><tbody>
-<tr><td>15</td><th scope="row">重生之屋</th><td>轮到你时，若有棋子落水且这格空着，可以不掷棒，把棋子救回这里，然后换手。</td></tr>
+<tr><td>15</td><th scope="row">重生之屋</th><td>轮到你且这格空着时，直接点「救回棋子」，把水里的棋移到这里。不掷棒，救回后立即换手。</td></tr>
 <tr><td>26</td><th scope="row">美好之屋</th><td>前进必须先停在这格，不能跳过。已经在此的棋子掷五可直接离盘，掷一至四按点数走。由这里换掉末三格的对手孤子时，若水格空着，对手棋子先退入水格。</td></tr>
-<tr><td>27</td><th scope="row">水之屋（受辱之屋）</th><td>落水立即换手。下次轮到你，须先处理落水棋子，不能走别的棋子。可以救回空着的重生之屋；若选择掷棒，只有掷四才能让它直接离盘，没掷到就换手。水中的棋子不受相邻棋子的保护。</td></tr>
+<tr><td>27</td><th scope="row">水之屋（受辱之屋）</th><td>落水立即换手。下次轮到你，必须先处理水中的棋。第 15 格空着时，可以不掷棒，直接点「救回棋子」，救回后换手。若选择掷棒（或第 15 格被占，只能掷棒），只有掷四才能直接离盘；掷到其他点数，棋子留在水里，立即换手。这一轮不能掷完再改选救回。水中的棋子不受相邻棋子的保护。</td></tr>
 <tr><td>28</td><th scope="row">三真理之屋</th><td>掷三可直接离盘；不能再往下一格走。全队无前进或离盘走法时，若水格空着，可退入水格。</td></tr>
 <tr><td>29</td><th scope="row">拉-阿图姆之屋</th><td>掷二可直接离盘；其他走法同第 28 格。</td></tr>
 <tr><td>30</td><th scope="row">末格</th><td>从这里掷任意点数都可离盘。到达这格本身不计入离盘数。</td></tr>
@@ -99,4 +99,45 @@
 <p class="setup-note" id="setup-note"></p>
 <div class="action setup-actions"><button type="button" id="setup-cancel">取消</button><button type="submit" value="yes">开始对局</button></div>
 </form></dialog>
-<script type="module" src="app.mjs?v=record20"></script></body></html>
+<dialog id="tutorial" aria-labelledby="tutorial-title">
+ <div class="shell tutorial-layout" data-tutorial="layout" data-piece-theme="blue">
+  <header class="tutorial-head">
+   <div><p class="tutorial-eyebrow">练习棋局</p><h2 id="tutorial-title">玩法教学 <span data-tutorial="count"></span></h2></div>
+   <button class="quiet" type="button" data-tutorial="close">返回棋局</button>
+  </header>
+  <nav class="tutorial-chapters" aria-label="教学章节，可直接跳转" data-tutorial="chapters"></nav>
+  <div class="tutorial-grid">
+   <section class="tutorial-copy" data-tutorial="copy" aria-label="操作提示">
+    <h3 data-tutorial="caption" tabindex="-1" aria-describedby="tutorial-rule tutorial-instructions"></h3>
+    <p id="tutorial-rule" data-tutorial="rule"></p>
+    <div class="tutorial-feedback">
+     <p id="tutorial-instructions" data-tutorial="instructions" role="status" aria-live="polite" aria-atomic="true"></p>
+     <button class="quiet" type="button" data-tutorial="try-other" hidden>试试另一种</button>
+    </div>
+   </section>
+   <section class="tutorial-play" aria-label="练习棋盘和掷棒">
+    <div class="tutorial-legend">
+     <span><i class="swatch ink" aria-hidden="true"></i> 你</span>
+     <span data-tutorial="score"></span>
+    </div>
+    <div data-tutorial="practice" data-board-style="blue"></div>
+    <div class="tutorial-cast">
+     <div class="tutorial-cast-state">
+      <div class="tutorial-sticks" data-tutorial="sticks" aria-hidden="true"></div>
+      <span data-tutorial="result"></span>
+     </div>
+     <div class="cast-actions" role="group" aria-label="本回合操作">
+      <button class="quiet cast-rescue" type="button" data-tutorial="rescue" aria-hidden="true" disabled>救回棋子</button>
+      <button class="quiet" type="button" data-tutorial="roll">掷四根棒</button>
+     </div>
+    </div>
+   </section>
+    <div class="tutorial-nav">
+     <button class="quiet" type="button" data-tutorial="back">上一节</button>
+     <button class="quiet" type="button" data-tutorial="replay">重练</button>
+     <button class="quiet" type="button" data-tutorial="primary">下一节</button>
+    </div>
+  </div>
+ </div>
+</dialog>
+<script type="module" src="app.mjs?v=tutorial1"></script></body></html>

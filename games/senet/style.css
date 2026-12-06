@@ -61,10 +61,10 @@
 .move-guide[data-direction=back]{background:#493520;color:#ffe6bd;border-color:#956b41}.move-guide[data-direction=exit]{background:#443a22;color:#ffecb8;border-color:#8e7848}
 .rule-guide>p{margin:.12rem 0 .65rem}.rule-guide>ol{display:grid;gap:.45rem}.rule-guide>details{margin:.7rem 0 .4rem;border-top:1px solid var(--line)}.rule-guide>details summary{padding:.58rem 0 .2rem}
 .win-goal{margin:.7rem 0 0;font-size:.93rem;line-height:1.45;color:var(--ink)}.win-goal strong{color:var(--gold)}.win-goal+.board-foot{margin-top:.38rem}
-.teaching .cell[data-gate] .sigil{white-space:nowrap;text-align:right;line-height:1;z-index:3;font-size:clamp(.43rem,1.1vw,.77rem)}
-.teaching .cell[data-gate] .gate-stop{left:2px;right:auto;text-align:left}
-.teaching .cell[data-gate] .board-sign{inset:10% 12% 17%}
-@media(max-width:410px){.teaching .cell[data-gate] .sigil{right:1px;letter-spacing:-.08em}.teaching .cell[data-gate] .gate-stop{left:1px;right:auto}.teaching .cell[data-gate] .board-sign{inset:10% 9% 19%}}
+.teaching .cell:is([data-gate],[data-water]) .sigil{white-space:nowrap;text-align:right;line-height:1;z-index:3;font-size:clamp(.43rem,1.1vw,.77rem)}
+.teaching .cell:is([data-gate],[data-water]) .gate-stop{left:2px;right:auto;text-align:left}
+.teaching .cell:is([data-gate],[data-water]) .board-sign{inset:10% 12% 17%}
+@media(max-width:410px){.teaching .cell:is([data-gate],[data-water]) .sigil{right:1px;letter-spacing:-.08em}.teaching .cell:is([data-gate],[data-water]) .gate-stop{left:1px;right:auto}.teaching .cell:is([data-gate],[data-water]) .board-sign{inset:10% 9% 19%}}
 .rule-guide h3{font-size:1rem;line-height:1.36;margin:1rem 0 .38rem;color:var(--gold)}
 .rule-guide ul{margin-bottom:.4rem}.rule-guide .rule-source{font-size:.875rem;color:var(--muted)}
 .houses{width:100%;border-collapse:collapse;table-layout:auto;margin:.35rem 0 .65rem}
@@ -162,9 +162,14 @@ html{scrollbar-gutter:stable}
 .game-status .hint{min-height:0;block-size:2.7em;line-height:1.35;overflow:auto;scrollbar-width:none;overflow-wrap:anywhere;scroll-margin:0}
 .cast-zone .casting{flex-wrap:nowrap;height:2.7rem;min-height:0}
 .cast-zone #steps{font-variant-numeric:tabular-nums;white-space:nowrap}
-.cast-zone .action{display:grid;grid-template-columns:5.9rem 4.9rem;gap:.35rem;justify-content:start}
-.cast-zone .action button{padding:.35rem .3rem;min-height:44px;white-space:nowrap}
-.cast-zone #rescue[aria-hidden=true]{visibility:hidden;pointer-events:none}
+.cast-actions,.cast-zone .cast-actions{display:grid;grid-template-columns:4.95rem 6.15rem;gap:.35rem;justify-content:end}
+.cast-actions button,.cast-zone .cast-actions button{padding:.35rem .3rem;min-height:44px;white-space:nowrap}
+.cast-actions .cast-rescue[aria-hidden=true]{visibility:hidden;pointer-events:none}
+.cast-actions .cast-rescue:not(:disabled){border-color:#ae8653;color:#ffe5b9;background:#493521}
+@media(max-width:360px){
+ .cast-zone #sticks{min-width:0}
+ .cast-zone .casting .stick{width:.69rem}
+}
 @media(max-width:759px) and (orientation:portrait){
  [data-board-style] .board{aspect-ratio:3.07}
  .cast-zone .casting{display:grid;grid-template-rows:1.65rem 1rem;gap:.08rem;align-content:center}
@@ -235,11 +240,11 @@ html{scrollbar-gutter:stable}
  .board{--cell-top:10px;--cell-bottom:9px}
  .teaching .cell .idx{font-size:9px;line-height:1;top:1px;left:2px}
  .cell .move-tag{font-size:8px;width:10px;height:9px;top:0;right:1px}
- .teaching .cell .sigil,.teaching .cell[data-gate] .sigil{font-size:7px;line-height:1;bottom:1px;right:1px;letter-spacing:0}
- .teaching .cell[data-gate] .sigil{font-size:clamp(6px,1.7vw,7px);letter-spacing:-.08em}
- .teaching .cell[data-gate] .gate-stop{left:1px;right:auto}
+ .teaching .cell .sigil,.teaching .cell:is([data-gate],[data-water]) .sigil{font-size:7px;line-height:1;bottom:1px;right:1px;letter-spacing:0}
+ .teaching .cell:is([data-gate],[data-water]) .sigil{font-size:clamp(6px,1.7vw,7px);letter-spacing:-.08em}
+ .teaching .cell:is([data-gate],[data-water]) .gate-stop{left:1px;right:auto}
  .board .cell .board-sign,[data-board-style=blue] .board .cell .board-sign,
- .teaching .cell[data-gate] .board-sign{
+ .teaching .cell:is([data-gate],[data-water]) .board-sign{
   display:block;inset:var(--cell-top) 2px var(--cell-bottom);filter:none
  }
  .board .cell .board-sign svg{width:100%;height:100%;max-height:100%;overflow:hidden}
@@ -262,8 +267,8 @@ html{scrollbar-gutter:stable}
  [data-board-style] .board{aspect-ratio:3.24}
 }
 @media(max-width:340px){
- .teaching .cell[data-gate] .sigil{transform:scaleX(.84);transform-origin:right center}
- .teaching .cell[data-gate] .gate-stop{transform-origin:left center}
+ .teaching .cell:is([data-gate],[data-water]) .sigil{transform:scaleX(.84);transform-origin:right center}
+ .teaching .cell:is([data-gate],[data-water]) .gate-stop{transform-origin:left center}
 }
 
 .setup-difficulties{grid-template-columns:repeat(2,minmax(0,1fr))}
